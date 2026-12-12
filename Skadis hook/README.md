@@ -2,7 +2,7 @@
 
 Click the back face of a part and the plugin adds IKEA SKÅDIS pegboard hooks to it. The hooks sit on the 40 mm grid, centred across the face.
 
-![Four SKÅDIS hooks on a plate with a stepped, slanted top edge](images/hooks.png)
+![The SKÅDIS Hooks dialog previewing three hooks on the back of a block](images/hooks.png)
 
 - **Up** is world +Z laid onto the face. For a face that lies flat, it is +Y instead, or any axis you pick under **Up**.
 - **Hooks across** (columns) and **Hooks down** (rows): *fill* puts as many as fit, or give a number. **From top** is the distance from the face's top edge to the first row.
