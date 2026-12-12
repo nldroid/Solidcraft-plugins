@@ -4,6 +4,8 @@ Click the back face of a part and the plugin adds IKEA SKÅDIS pegboard hooks to
 
 ![The SKÅDIS Hooks dialog previewing staggered hooks on the back of a block](images/hooks.png)
 
+**Download:** get `skadis-hooks.zip` from the [SKÅDIS Hooks releases](https://github.com/nldroid/Solidcraft-plugins/releases?q=skadis-hooks&expanded=true), then in SolidCraft open **Preferences › Plugins › Install** and pick it.
+
 - **Up** is world +Z laid onto the face. For a face that lies flat, it is +Y instead, or any axis you pick under **Up**.
 - **Hooks across** (columns) and **Hooks down** (rows): *fill* puts as many as fit, or give a number. **From top** is the distance from the face's top edge to the first row.
 - **Layout**: *Grid* puts hooks 40 mm apart across and down. *Staggered* follows the board's own slot pattern: every other row sits 20 mm lower and 20 mm across, between the columns, so rows are 20 mm apart and the in-between rows have one hook fewer.
@@ -36,4 +38,4 @@ If you run it a second time in the same design, the new set gets its own `skadis
 
 ## Build
 
-`./build.sh` in Git Bash runs the unit tests, builds the WASM component, runs `plugin check` and `plugin test` (tests/*.json on tests/shapes.sc), and writes `skadis-hooks.zip`. To install it, go to Preferences > Plugins > Install.
+`./build.sh` in Git Bash runs the unit tests, builds the WASM component, runs `plugin check` and `plugin test` (tests/*.json on tests/shapes.sc), and writes `skadis-hooks.zip` (not kept in git: released zips are on the Releases page). To install it, go to Preferences > Plugins > Install.

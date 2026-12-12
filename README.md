@@ -21,7 +21,7 @@ Each plugin follows the same layout:
   <id>-src/          Rust crate: src/lib.rs (the command), wit/plugin.wit (the host interface)
   <id>/              the plugin itself: plugin.json, <id>.wasm, icons/
   <id>/tests/        test cases (*.json) and the test designs (*.sc) they run on
-  <id>.zip           the installable plugin
+  <id>.zip           the installable plugin (built, not in git; see Releases)
 ```
 
 ## Building

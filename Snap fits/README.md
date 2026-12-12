@@ -4,6 +4,8 @@ Click the flat end of a round boss. The plugin cuts a snap-fit hole into it and 
 
 ![Four bosses with snap-fit holes, and their four barbed pins lying flat for printing](images/snap-pin.png)
 
+**Download:** get `snap-fit-pins.zip` from the [Snap Fit Pins releases](https://github.com/nldroid/Solidcraft-plugins/releases?q=snap-fit-pins&expanded=true), then in SolidCraft open **Preferences › Plugins › Install** and pick it.
+
 ## Use
 
 1. **Hole + pin** on the first part: cuts the hole and makes the pin.
@@ -18,4 +20,4 @@ Click the flat end of a round boss. The plugin cuts a snap-fit hole into it and 
 
 ## Build
 
-From Git Bash, run `./build.sh`. It runs the unit tests, builds and checks the plugin, runs the test cases, and writes `snap-fit-pins.zip`. See the [main README](../README.md) for what you need installed.
+From Git Bash, run `./build.sh`. It runs the unit tests, builds and checks the plugin, runs the test cases, and writes `snap-fit-pins.zip` (not kept in git: released zips are on the Releases page). See the [main README](../README.md) for what you need installed.
