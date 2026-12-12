@@ -2,7 +2,7 @@
 
 Click the flat end of a round boss. The plugin cuts a snap-fit hole into it and makes a separate two-sided barbed pin to join it to a mating part. The pin is sized for the boss and flattened, so it prints lying down for strength.
 
-![A boss with a snap-fit hole, and its barbed pin printed lying down](images/snap-pin.png)
+![Four bosses with snap-fit holes, and their four barbed pins lying flat for printing](images/snap-pin.png)
 
 ## Use
 
