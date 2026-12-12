@@ -1,0 +1,34 @@
+# SKÅDIS Hooks (SolidCraft plugin)
+
+Click the back face of a part and the plugin adds IKEA SKÅDIS pegboard hooks to it. The hooks sit on the 40 mm grid, centred across the face.
+
+- **Up** is world +Z laid onto the face. For a face that lies flat, it is +Y instead, or any axis you pick under **Up**.
+- **Hooks across** (columns) and **Hooks down** (rows): *fill* puts as many as fit, or give a number. **From top** is the distance from the face's top edge to the first row.
+- The plugin refuses counts that do not fit. It also refuses a face with a hole or step under a hook, so no hook ends up floating.
+- **Faces that aren't rectangles** (a slanted, stepped or curvy top edge): From top counts from the face's own edge above the hooks, where that edge is lowest. *Fill* then picks the most columns, and then rows, whose stems all lie on the face. A peak or horn sticking up above the rest no longer pushes the hooks off the face.
+
+## Round parts
+
+The hooks need a flat face. On a tube or other round part, model a flat face for them first (for example a pad extruded from a tangent plane), then click that face. Round faces are refused.
+
+The hooks stay attached to the face. Their side profile is tied to the face through a linked intersection, so they follow the face when the part gets deeper and when its top edge moves. The profile's sketch plane is a midplane between the face's two side faces, so the hooks stay centred when the part gets wider or narrower. A face without parallel side faces gets a fixed plane: the hooks still follow its depth and top, but not its width.
+
+Everything it makes is parametric. To change the hooks afterwards, edit the parameters; you don't need to run the plugin again:
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `skadis_cols`, `skadis_rows` | from the dialog | hook columns and rows |
+| `skadis_top` | 5 mm | face top to the first row |
+| `skadis_pitch` | 40 mm | grid spacing |
+| `skadis_width` | 4.8 mm | across the 5 mm slot |
+| `skadis_height` | 7.5 mm | stem height |
+| `skadis_board` | 5 mm | gap between the part and the tooth |
+| `skadis_tooth` | 4.8 mm | tooth thickness |
+| `skadis_drop` | 6 mm | how far the tooth hangs below the stem |
+| `skadis_round` | 1.5 mm | rounding of every hook edge (side profile and both sides), so it slides into the slot |
+
+If you run it a second time in the same design, the new set gets its own `skadis_cols_2`, `skadis_rows_2` and `skadis_top_2`. Both sets share the size parameters.
+
+## Build
+
+`./build.sh` in Git Bash runs the unit tests, builds the WASM component, runs `plugin check` and `plugin test` (tests/*.json on tests/shapes.sc), and writes `skadis-hooks.zip`. To install it, go to Preferences > Plugins > Install.

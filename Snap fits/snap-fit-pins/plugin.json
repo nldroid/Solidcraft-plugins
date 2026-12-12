@@ -1,0 +1,163 @@
+{
+  "id": "snap-fit-pins",
+  "name": "Snap Fit Pins",
+  "version": "0.1.1",
+  "description": "Click the flat end of a round boss: cuts a snap-fit hole and makes a separate two-sided barbed pin, sized for the face, flattened to print lying down for strength.",
+  "capabilities": [
+    "commands@0.2",
+    "storage@0.1"
+  ],
+  "runtime": {
+    "module": "snap-fit-pins.wasm",
+    "data_format": 1,
+    "commands": [
+      "inspect.measure",
+      "model.faces",
+      "inspect.classify_points",
+      "sketch.create",
+      "sketch.line",
+      "sketch.slot.overall",
+      "sketch.finish",
+      "solid.revolve",
+      "solid.box",
+      "solid.extrude",
+      "storage.get",
+      "storage.patch"
+    ],
+    "entries": [
+      {
+        "name": "snap-pin",
+        "effect": "edit",
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "Snap Fit Pin"
+          }
+        ],
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Make snap fit",
+          "required": [
+            "face",
+            "make",
+            "clearance",
+            "material",
+            "pin_diameter"
+          ],
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat, round end face where the pin goes in: the hole is cut at its centre, along its axis. With Hole for the last pin or a fixed pin diameter, any flat face works: the hole goes where you clicked.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "make": {
+              "type": "string",
+              "title": "Make",
+              "default": "hole_and_pin",
+              "description": "Run once per side. First run: Hole + pin. Second run, on the mating part: Hole for the last pin, so both holes fit the same pin.",
+              "oneOf": [
+                {
+                  "const": "hole_and_pin",
+                  "title": "Hole + pin"
+                },
+                {
+                  "const": "hole_for_last_pin",
+                  "title": "Hole for the last pin"
+                },
+                {
+                  "const": "hole_only",
+                  "title": "Hole only (size from this face)"
+                }
+              ]
+            },
+            "clearance": {
+              "type": "string",
+              "title": "Clearance",
+              "unit": "mm",
+              "default": "0.20",
+              "description": "Gap between pin and hole, per side. 0.20 suits most FDM printers; 0.10 for a tight, well-tuned printer.",
+              "enum": [
+                "0.10",
+                "0.15",
+                "0.20",
+                "0.25",
+                "0.30"
+              ]
+            },
+            "material": {
+              "type": "string",
+              "title": "Pin material",
+              "default": "pla",
+              "description": "Sets how far the pin's prongs may bend (allowed strain), which sets the prong length.",
+              "oneOf": [
+                {
+                  "const": "pla",
+                  "title": "PLA (2.0 % strain)"
+                },
+                {
+                  "const": "petg",
+                  "title": "PETG (3.0 % strain)"
+                },
+                {
+                  "const": "abs",
+                  "title": "ABS / ASA (3.0 % strain)"
+                },
+                {
+                  "const": "nylon",
+                  "title": "Nylon / PA (4.0 % strain)"
+                }
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "make",
+                "in": [
+                  "hole_and_pin",
+                  "hole_only"
+                ]
+              }
+            },
+            "pin_diameter": {
+              "type": "string",
+              "title": "Pin diameter",
+              "unit": "mm",
+              "default": "auto",
+              "description": "auto picks the largest pin that leaves a strong wall around the hole and fits the depth.",
+              "enum": [
+                "auto",
+                "3",
+                "4",
+                "5",
+                "6",
+                "8",
+                "10",
+                "12"
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "make",
+                "in": [
+                  "hole_and_pin",
+                  "hole_only"
+                ]
+              }
+            }
+          },
+          "x-solidcraft-icon": "icons/snap-pin.svg"
+        }
+      }
+    ],
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 32,
+      "deadline_ms": 10000
+    }
+  }
+}

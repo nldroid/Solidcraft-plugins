@@ -1,0 +1,22 @@
+{
+  "entry": "add-hooks",
+  "design": "outline.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Wavy", "index": 9, "point": [71.533, 0.0, 22.924]}],
+    "columns": "fill",
+    "rows": "fill",
+    "from_top": 5,
+    "up": "auto"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "columns": 4,
+        "rows": 1,
+        "hooks": [[20, 0, 38.836], [60, 0, 38.836], [100, 0, 38.836], [140, 0, 38.836]]
+      }
+    },
+    "model": {"body_count": 1, "total": {"volume_mm3": 37608.595}},
+    "tolerance": 0.0001
+  }
+}

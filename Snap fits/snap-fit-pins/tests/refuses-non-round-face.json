@@ -1,0 +1,9 @@
+{
+  "entry": "snap-pin",
+  "design": "bosses.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Body1", "index": 0, "point": [32.84592837641066, 3.5216966654548285, 2]}],
+    "make": "hole_and_pin", "clearance": "0.20", "material": "pla", "pin_diameter": "auto"
+  },
+  "expect": {"error": "invalid_input", "message": "not a circle"}
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Snap Fit Pin</title>
+  <path d="M 4 4 L 22.5 4 L 22.5 11 L 26.5 15 L 26.5 27 L 4 27 Z M 60 4 L 41.5 4 L 41.5 11 L 37.5 15 L 37.5 27 L 60 27 Z" fill="currentColor" fill-opacity="0.45" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 4 60 L 22.5 60 L 22.5 53 L 26.5 49 L 26.5 37 L 4 37 Z M 60 60 L 41.5 60 L 41.5 53 L 37.5 49 L 37.5 37 L 60 37 Z" fill="currentColor" fill-opacity="0.45" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <path fill-rule="evenodd" d="M 28.5 5 L 35.5 5 L 40.5 11 L 37 14 L 37 50 L 40.5 53 L 35.5 59 L 28.5 59 L 23.5 53 L 27 50 L 27 14 L 23.5 11 Z M 31 5 L 33 5 L 33 19 Q 32 21 31 19 Z M 31 59 L 33 59 L 33 45 Q 32 43 31 45 Z" fill="#c06f00" stroke="#c06f00" stroke-width="1" stroke-linejoin="round"/>
+</svg>

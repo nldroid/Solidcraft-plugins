@@ -1,0 +1,9 @@
+{
+  "entry": "add-hooks",
+  "design": "shapes.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Block", "index": 3, "point": [91.716, -10.0, 11.716]}],
+    "columns": "2", "rows": "1", "from_top": 5, "up": "auto"
+  },
+  "expect": {"error": "invalid_input", "message": "2 columns do not fit"}
+}

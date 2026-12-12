@@ -1,0 +1,17 @@
+{
+  "entry": "snap-pin",
+  "design": "bosses.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Body1", "index": 11, "point": [2.6983146444880526, -1.0875457793091363, 17.000000000000004]}],
+    "make": "hole_and_pin", "clearance": "0.20", "material": "pla", "pin_diameter": "auto"
+  },
+  "expect": {
+    "reply": {"result": {
+      "face": {"diameter": 10, "depth_available": 17},
+      "pin": {"body": "Snap pin", "diameter": 5, "length": 18, "barb_diameter": 6.2, "slot_width": 1.2, "flat_thickness": 4},
+      "hole": {"diameter": 5.4, "depth": 9.5, "groove_diameter": 6.6}
+    }},
+    "model": {"body_count": 2, "total": {"volume_mm3": 9091.7878}},
+    "tolerance": 0.0001
+  }
+}

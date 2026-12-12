@@ -1,0 +1,9 @@
+{
+  "entry": "snap-pin",
+  "design": "bosses.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Body1", "index": 13, "point": [15.6858691657474, -0.6673381915289749, 22]}],
+    "make": "hole_for_last_pin", "clearance": "0.20"
+  },
+  "expect": {"error": "invalid_input", "message": "no pin made in this design yet"}
+}

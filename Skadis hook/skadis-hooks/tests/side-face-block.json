@@ -1,0 +1,48 @@
+{
+  "entry": "add-hooks",
+  "design": "shapes.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 4,
+        "point": [
+          120.0,
+          -2.361,
+          7.639
+        ]
+      }
+    ],
+    "columns": "fill",
+    "rows": "1",
+    "from_top": 5,
+    "up": "auto"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "columns": 1,
+        "rows": 1,
+        "hooks": [
+          [
+            120,
+            0,
+            31.25
+          ]
+        ],
+        "follows_face": {
+          "depth_and_top": true,
+          "width": true
+        }
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 131653.915
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

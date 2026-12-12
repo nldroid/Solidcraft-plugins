@@ -1,0 +1,12 @@
+{
+  "entry": "snap-pin",
+  "design": "bosses.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Body1", "index": 7, "point": [-30.356412883762584, -1.2709335577800345, 12]}],
+    "make": "hole_only", "clearance": "0.10", "material": "petg", "pin_diameter": "auto"
+  },
+  "expect": {
+    "reply": {"result": {"pin": {"body": null, "diameter": 3}, "clearance": 0.1}},
+    "model": {"body_count": 1}
+  }
+}

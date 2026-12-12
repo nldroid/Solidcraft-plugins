@@ -1,0 +1,163 @@
+{
+  "id": "skadis-hooks",
+  "name": "SKÅDIS Hooks",
+  "version": "0.5.0",
+  "description": "Click the back of a part: adds IKEA SKÅDIS hooks on the 40 mm grid, with +Z as up. Counts and sizes become design parameters.",
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "runtime": {
+    "module": "skadis-hooks.wasm",
+    "commands": [
+      "inspect.measure",
+      "inspect.classify_points",
+      "model.faces",
+      "model.edges",
+      "parameters.list",
+      "parameters.add",
+      "sketch.create",
+      "sketch.line",
+      "sketch.dimension",
+      "sketch.fillet",
+      "sketch.solve",
+      "sketch.finish",
+      "solid.extrude",
+      "solid.pattern.rectangular",
+      "construct.plane.midplane",
+      "sketch.inspect",
+      "sketch.intersect",
+      "sketch.constraint.collinear",
+      "sketch.constraint.perpendicular",
+      "sketch.constraint.parallel",
+      "browser.visibility",
+      "solid.fillet",
+      "construct.plane.tangent",
+      "sketch.project",
+      "solid.combine"
+    ],
+    "entries": [
+      {
+        "name": "add-hooks",
+        "effect": "edit",
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "SKÅDIS Hooks"
+          }
+        ],
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Add hooks",
+          "required": [
+            "face",
+            "columns",
+            "rows",
+            "from_top",
+            "up"
+          ],
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Back face",
+              "description": "The face that rests against the board: a flat face, or the outside of a tube or rod, which first gets a flat pad (its bore is kept clear). The hooks are centred across it and start From top below its top edge.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "columns": {
+              "type": "string",
+              "title": "Hooks across",
+              "default": "fill",
+              "description": "Hooks side by side (horizontal), 40 mm apart. Fill: as many as fit. Change it later with the skadis_cols parameter.",
+              "enum": [
+                "fill",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10"
+              ]
+            },
+            "rows": {
+              "type": "string",
+              "title": "Hooks down",
+              "default": "1",
+              "description": "Hooks above each other (vertical), 40 mm apart. Fill: as many as fit on the face's height. Change it later with the skadis_rows parameter.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "fill"
+              ]
+            },
+            "from_top": {
+              "type": "number",
+              "title": "From top",
+              "unit": "mm",
+              "default": 5,
+              "minimum": 0,
+              "description": "From the face's top edge to the top of the first row of hooks."
+            },
+            "up": {
+              "type": "string",
+              "title": "Up",
+              "default": "auto",
+              "description": "Which way is up when the part hangs. Auto: +Z, or +Y for a face that lies flat.",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Auto (+Z)"
+                },
+                {
+                  "const": "+z",
+                  "title": "+Z"
+                },
+                {
+                  "const": "-z",
+                  "title": "-Z"
+                },
+                {
+                  "const": "+y",
+                  "title": "+Y"
+                },
+                {
+                  "const": "-y",
+                  "title": "-Y"
+                },
+                {
+                  "const": "+x",
+                  "title": "+X"
+                },
+                {
+                  "const": "-x",
+                  "title": "-X"
+                }
+              ]
+            }
+          },
+          "x-solidcraft-icon": "icons/skadis-hooks.svg"
+        }
+      }
+    ],
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 32,
+      "deadline_ms": 10000
+    }
+  }
+}

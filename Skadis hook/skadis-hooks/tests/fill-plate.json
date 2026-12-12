@@ -1,0 +1,91 @@
+{
+  "entry": "add-hooks",
+  "design": "shapes.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Plate",
+        "index": 3,
+        "point": [
+          -34.057,
+          -2.0,
+          30.943
+        ]
+      }
+    ],
+    "columns": "fill",
+    "rows": "fill",
+    "from_top": 5,
+    "up": "auto"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "columns": 4,
+        "rows": 2,
+        "up": {
+          "choice": "+Z",
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        "face": {
+          "width": 130,
+          "height": 90
+        },
+        "hooks": [
+          [
+            -60,
+            -2,
+            81.25
+          ],
+          [
+            -20,
+            -2,
+            81.25
+          ],
+          [
+            20,
+            -2,
+            81.25
+          ],
+          [
+            60,
+            -2,
+            81.25
+          ],
+          [
+            -60,
+            -2,
+            41.25
+          ],
+          [
+            -20,
+            -2,
+            41.25
+          ],
+          [
+            20,
+            -2,
+            41.25
+          ],
+          [
+            60,
+            -2,
+            41.25
+          ]
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 134818.957
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

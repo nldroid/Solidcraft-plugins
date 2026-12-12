@@ -1,0 +1,12 @@
+{
+  "entry": "add-hooks",
+  "design": "shapes.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Tube", "index": 0, "point": [0, 80, 30]}],
+    "columns": "fill",
+    "rows": "1",
+    "from_top": 5,
+    "up": "auto"
+  },
+  "expect": {"error": "invalid_input", "message": "pick a flat face"}
+}
