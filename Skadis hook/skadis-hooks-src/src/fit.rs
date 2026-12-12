@@ -94,12 +94,35 @@ pub struct Layout {
     pub rows: usize,
     pub cols_fit: usize,
     pub rows_fit: usize,
+    /// Every other row sits half a pitch lower and half a pitch across, as the board's slots
+    /// do: rows are then half a pitch apart, and the in-between rows have one hook fewer.
+    pub staggered: bool,
+}
+
+impl Layout {
+    /// Hooks in this row.
+    pub fn row_cols(&self, row: usize) -> usize {
+        if self.staggered && row % 2 == 1 { self.cols - 1 } else { self.cols }
+    }
+
+    /// Every hook, as (column, row).
+    pub fn hooks(&self) -> Vec<(usize, usize)> {
+        (0..self.rows).flat_map(|r| (0..self.row_cols(r)).map(move |c| (c, r))).collect()
+    }
 }
 
 /// Pick the hook counts: 0 asks for as many as fit. Refuses counts the face cannot carry.
-pub fn layout(face: FaceSpan, size: &HookSize, top: f64, cols: usize, rows: usize) -> Result<Layout, String> {
+pub fn layout(
+    face: FaceSpan,
+    size: &HookSize,
+    top: f64,
+    cols: usize,
+    rows: usize,
+    staggered: bool,
+) -> Result<Layout, String> {
+    let down = if staggered { size.pitch / 2.0 } else { size.pitch };
     let cols_fit = fit_count(face.width, size.width, size.pitch);
-    let rows_fit = if face.height > top { fit_count(face.height - top, size.height, size.pitch) } else { 0 };
+    let rows_fit = if face.height > top { fit_count(face.height - top, size.height, down) } else { 0 };
     if cols_fit == 0 {
         return Err(format!(
             "the face is {:.1} mm wide: a hook needs {:.1} mm",
@@ -116,6 +139,11 @@ pub fn layout(face: FaceSpan, size: &HookSize, top: f64, cols: usize, rows: usiz
     }
     let c = if cols == 0 { cols_fit } else { cols };
     let r = if rows == 0 { rows_fit } else { rows };
+    if staggered && c < 2 {
+        return Err(format!(
+            "staggered hooks need at least 2 columns: the in-between rows sit between them (the face has room for {cols_fit})"
+        ));
+    }
     if c > cols_fit {
         return Err(format!(
             "{c} columns do not fit: the face is {:.1} mm wide, room for {cols_fit} at {} mm spacing",
@@ -125,17 +153,19 @@ pub fn layout(face: FaceSpan, size: &HookSize, top: f64, cols: usize, rows: usiz
     if r > rows_fit {
         return Err(format!(
             "{r} rows do not fit: the face is {:.1} mm high, room for {rows_fit} at {} mm spacing, {} mm from the top",
-            face.height, size.pitch, top
+            face.height, down, top
         ));
     }
-    Ok(Layout { cols: c, rows: r, cols_fit, rows_fit })
+    Ok(Layout { cols: c, rows: r, cols_fit, rows_fit, staggered })
 }
 
 /// Where hook (col, row)'s stem meets the face, in face coordinates: (across from the face's
 /// centre line, down from the face's top) of the stem's centre.
 pub fn stem_centre(l: &Layout, size: &HookSize, top: f64, col: usize, row: usize) -> (f64, f64) {
-    let across = (col as f64 - (l.cols as f64 - 1.0) / 2.0) * size.pitch;
-    let down = top + row as f64 * size.pitch + size.height / 2.0;
+    let n = l.row_cols(row) as f64;
+    let across = (col as f64 - (n - 1.0) / 2.0) * size.pitch;
+    let step = if l.staggered { size.pitch / 2.0 } else { size.pitch };
+    let down = top + row as f64 * step + size.height / 2.0;
     (across, down)
 }
 
@@ -156,27 +186,41 @@ mod tests {
 
     #[test]
     fn fills_a_plate() {
-        let l = layout(FaceSpan { width: 130.0, height: 90.0 }, &D, 5.0, 0, 0).unwrap();
+        let l = layout(FaceSpan { width: 130.0, height: 90.0 }, &D, 5.0, 0, 0, false).unwrap();
         assert_eq!((l.cols, l.rows), (4, 2));
-        let l = layout(FaceSpan { width: 130.0, height: 90.0 }, &D, 5.0, 2, 1).unwrap();
+        let l = layout(FaceSpan { width: 130.0, height: 90.0 }, &D, 5.0, 2, 1, false).unwrap();
         assert_eq!((l.cols, l.rows, l.cols_fit, l.rows_fit), (2, 1, 4, 2));
     }
 
     #[test]
     fn refuses_too_many() {
-        let e = layout(FaceSpan { width: 40.0, height: 40.0 }, &D, 5.0, 2, 1).unwrap_err();
+        let e = layout(FaceSpan { width: 40.0, height: 40.0 }, &D, 5.0, 2, 1, false).unwrap_err();
         assert!(e.contains("2 columns do not fit"), "{e}");
-        let e = layout(FaceSpan { width: 40.0, height: 40.0 }, &D, 5.0, 1, 2).unwrap_err();
+        let e = layout(FaceSpan { width: 40.0, height: 40.0 }, &D, 5.0, 1, 2, false).unwrap_err();
         assert!(e.contains("2 rows do not fit"), "{e}");
-        let e = layout(FaceSpan { width: 40.0, height: 10.0 }, &D, 5.0, 1, 1).unwrap_err();
+        let e = layout(FaceSpan { width: 40.0, height: 10.0 }, &D, 5.0, 1, 1, false).unwrap_err();
         assert!(e.contains("needs 12.5 mm"), "{e}");
     }
 
     #[test]
     fn centred_columns() {
-        let l = layout(FaceSpan { width: 130.0, height: 90.0 }, &D, 5.0, 0, 1).unwrap();
+        let l = layout(FaceSpan { width: 130.0, height: 90.0 }, &D, 5.0, 0, 1, false).unwrap();
         assert_eq!(stem_centre(&l, &D, 5.0, 0, 0), (-60.0, 8.75));
         assert_eq!(stem_centre(&l, &D, 5.0, 3, 0), (60.0, 8.75));
+    }
+
+    #[test]
+    fn staggered_rows() {
+        // 130 x 90: 4 columns; rows 20 mm apart from 5 mm down: 5 - 12.5 ... 85 - 92.5 does
+        // not fit, so 4 rows, the 2nd and 4th with 3 hooks between the others.
+        let l = layout(FaceSpan { width: 130.0, height: 90.0 }, &D, 5.0, 0, 0, true).unwrap();
+        assert_eq!((l.cols, l.rows), (4, 4));
+        assert_eq!(l.hooks().len(), 4 + 3 + 4 + 3);
+        assert_eq!(stem_centre(&l, &D, 5.0, 0, 1), (-40.0, 28.75));
+        assert_eq!(stem_centre(&l, &D, 5.0, 2, 1), (40.0, 28.75));
+        assert_eq!(stem_centre(&l, &D, 5.0, 0, 2), (-60.0, 48.75));
+        let e = layout(FaceSpan { width: 40.0, height: 90.0 }, &D, 5.0, 0, 2, true).unwrap_err();
+        assert!(e.contains("at least 2 columns"), "{e}");
     }
 
     #[test]

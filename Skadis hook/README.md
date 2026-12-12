@@ -6,6 +6,8 @@ Click the back face of a part and the plugin adds IKEA SKÅDIS pegboard hooks to
 
 - **Up** is world +Z laid onto the face. For a face that lies flat, it is +Y instead, or any axis you pick under **Up**.
 - **Hooks across** (columns) and **Hooks down** (rows): *fill* puts as many as fit, or give a number. **From top** is the distance from the face's top edge to the first row.
+- **Layout**: *Grid* puts hooks 40 mm apart across and down. *Staggered* follows the board's own slot pattern: every other row sits 20 mm lower and 20 mm across, between the columns, so rows are 20 mm apart and the in-between rows have one hook fewer.
+- **Clearance** is the gap on each side of a hook in its 5 mm slot (default 0.10 mm, so hooks are 4.8 mm wide). Raise it if hooks are tight on your printer.
 - The plugin refuses counts that do not fit. It also refuses a face with a hole or step under a hook, so no hook ends up floating.
 - **Faces that aren't rectangles** (a slanted, stepped or curvy top edge): From top counts from the face's own edge above the hooks, where that edge is lowest. *Fill* then picks the most columns, and then rows, whose stems all lie on the face. A peak or horn sticking up above the rest no longer pushes the hooks off the face.
 
@@ -19,10 +21,11 @@ Everything it makes is parametric. To change the hooks afterwards, edit the para
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `skadis_cols`, `skadis_rows` | from the dialog | hook columns and rows |
+| `skadis_cols`, `skadis_rows` | from the dialog | hook columns and rows (staggered: rows 20 mm apart; keep at least 2) |
 | `skadis_top` | 5 mm | face top to the first row |
 | `skadis_pitch` | 40 mm | grid spacing |
-| `skadis_width` | 4.8 mm | across the 5 mm slot |
+| `skadis_clearance` | 0.10 mm | gap each side of a hook in its slot |
+| `skadis_width` | `5 mm - 2 * skadis_clearance` | across the 5 mm slot |
 | `skadis_height` | 7.5 mm | stem height |
 | `skadis_board` | 5 mm | gap between the part and the tooth |
 | `skadis_tooth` | 4.8 mm | tooth thickness |

@@ -1,0 +1,39 @@
+{
+  "entry": "add-hooks",
+  "design": "shapes.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Plate",
+        "index": 3,
+        "point": [
+          -34.057,
+          -2.0,
+          30.943
+        ]
+      }
+    ],
+    "columns": "fill",
+    "rows": "fill",
+    "from_top": 5,
+    "up": "auto",
+    "layout": "staggered"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "columns": 4,
+        "rows": 4,
+        "layout": "staggered"
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 137531.849
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

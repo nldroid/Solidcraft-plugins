@@ -172,7 +172,7 @@ dependencies = [
 
 [[package]]
 name = "skadis_hooks"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde_json",
  "wit-bindgen",

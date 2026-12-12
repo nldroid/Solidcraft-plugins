@@ -1,7 +1,7 @@
 {
   "id": "skadis-hooks",
   "name": "SKÅDIS Hooks",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Click the back of a part: adds IKEA SKÅDIS hooks on the 40 mm grid, with +Z as up. Counts and sizes become design parameters.",
   "capabilities": [
     "commands@0.2"
@@ -33,7 +33,8 @@
       "solid.fillet",
       "construct.plane.tangent",
       "sketch.project",
-      "solid.combine"
+      "solid.combine",
+      "parameters.change"
     ],
     "entries": [
       {
@@ -55,7 +56,9 @@
             "columns",
             "rows",
             "from_top",
-            "up"
+            "up",
+            "layout",
+            "clearance"
           ],
           "properties": {
             "face": {
@@ -105,6 +108,22 @@
                 "fill"
               ]
             },
+            "layout": {
+              "type": "string",
+              "title": "Layout",
+              "default": "grid",
+              "description": "Grid: hooks 40 mm apart across and down. Staggered: like the board's own slots, every other row sits 20 mm lower and 20 mm across, between the columns, so rows are 20 mm apart.",
+              "oneOf": [
+                {
+                  "const": "grid",
+                  "title": "Grid"
+                },
+                {
+                  "const": "staggered",
+                  "title": "Staggered"
+                }
+              ]
+            },
             "from_top": {
               "type": "number",
               "title": "From top",
@@ -147,6 +166,22 @@
                   "const": "-x",
                   "title": "-X"
                 }
+              ]
+            },
+            "clearance": {
+              "type": "string",
+              "title": "Clearance",
+              "unit": "mm",
+              "default": "0.10",
+              "description": "Gap each side of a hook in its 5 mm slot: the hook is 5 mm minus twice this wide. Applies to every set of hooks in the design.",
+              "enum": [
+                "0.05",
+                "0.10",
+                "0.15",
+                "0.20",
+                "0.25",
+                "0.30",
+                "0.40"
               ]
             }
           },

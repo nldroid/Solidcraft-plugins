@@ -44,6 +44,19 @@ fn add_hooks(params: &Value) -> Result<Value, PluginError> {
     if !(top >= 0.0) {
         return Err(invalid("from_top", "must be 0 or more"));
     }
+    let staggered = match params["layout"].as_str().unwrap_or("grid") {
+        "grid" => false,
+        "staggered" => true,
+        other => return Err(invalid("layout", format!("unknown layout `{other}`"))),
+    };
+    let clearance: f64 = match &params["clearance"] {
+        Value::Null => 0.1,
+        Value::String(t) => t.parse().map_err(|e| invalid("clearance", e))?,
+        v => v.as_f64().ok_or_else(|| invalid("clearance", "a number of mm"))?,
+    };
+    if !(0.0..1.0).contains(&clearance) {
+        return Err(invalid("clearance", "between 0 and 1 mm"));
+    }
     let mut notes: Vec<String> = Vec::new();
 
     let face = read_face(params)?;
@@ -56,7 +69,7 @@ fn add_hooks(params: &Value) -> Result<Value, PluginError> {
     // Parameters: shared sizes are reused when the design has them (the user may have tuned
     // them), each run's own counts get a suffix after the first run.
     let existing = list_parameters()?;
-    let size = hook_size(&existing);
+    let size = HookSize { width: SLOT - 2.0 * clearance, ..hook_size(&existing) };
     size.check().map_err(|m| invalid("face", m))?;
     let run_no = next_run(&existing);
     let sfx = if run_no == 1 { String::new() } else { format!("_{run_no}") };
@@ -74,13 +87,14 @@ fn add_hooks(params: &Value) -> Result<Value, PluginError> {
     let span = FaceSpan { width: amax - amin, height: umax - umin };
     let mid = (amin + amax) / 2.0;
     // Counts that cannot fit even the face's bounding box are refused right away.
-    let boxed = fit::layout(span, &size, top, cols, rows).map_err(|m| invalid("face", m))?;
+    let boxed = fit::layout(span, &size, top, cols, rows, staggered).map_err(|m| invalid("face", m))?;
 
     // The face's outline need not be a rectangle: `From top` counts from the face's own edge
     // above the hooks, where that edge is lowest. With "fill", the most columns (then rows) whose
     // every stem lies on the face are used.
     let mut outline = Outline::new(&face, right, up, umin, umax, &size);
-    let col_tries: Vec<usize> = if cols == 0 { (1..=boxed.cols).rev().collect() } else { vec![boxed.cols] };
+    let least = if staggered { 2 } else { 1 };
+    let col_tries: Vec<usize> = if cols == 0 { (least..=boxed.cols).rev().collect() } else { vec![boxed.cols] };
     let mut chosen: Option<(fit::Layout, f64, V3)> = None;
     let mut refusal: Option<PluginError> = None;
     'cols: for n in col_tries {
@@ -100,7 +114,7 @@ fn add_hooks(params: &Value) -> Result<Value, PluginError> {
         if umax - uref < 0.01 {
             uref = umax;
         }
-        let l = match fit::layout(FaceSpan { width: span.width, height: uref - umin }, &size, top, n, rows) {
+        let l = match fit::layout(FaceSpan { width: span.width, height: uref - umin }, &size, top, n, rows, staggered) {
             Ok(l) => l,
             Err(m) => {
                 refusal = Some(invalid("face", m));
@@ -147,44 +161,178 @@ fn add_hooks(params: &Value) -> Result<Value, PluginError> {
     let p_top = format!("skadis_top{sfx}");
 
     let mut added: Vec<String> = Vec::new();
+    // The clearance sets the hook's width in the slot, for every set of hooks in the design.
+    let had_clearance = existing.iter().find(|(n, _)| n == "skadis_clearance").map(|(_, v)| *v);
+    match had_clearance {
+        None => {
+            add_parameter("skadis_clearance", &format!("{} mm", r3v(clearance)), "Gap each side of a hook in its 5 mm slot")?;
+            added.push("skadis_clearance".into());
+        }
+        Some(v) if (v - clearance).abs() > 1e-9 => {
+            run("parameters.change", json!({"changes": {"skadis_clearance": format!("{} mm", r3v(clearance))}}))?;
+            notes.push(format!("skadis_clearance is now {clearance} mm (was {v} mm): every set of hooks in this design takes it"));
+        }
+        Some(_) => {}
+    }
     for (name, value, comment) in shared_parameters(&size) {
         if !existing.iter().any(|(n, _)| n == name) {
             add_parameter(name, &value, comment)?;
             added.push(name.to_string());
+        } else if name == "skadis_width" && had_clearance.is_none() {
+            // A design from before the clearance setting: its width now follows the clearance.
+            run("parameters.change", json!({"changes": {"skadis_width": value}}))?;
         }
     }
     add_parameter(&p_cols, &layout.cols.to_string(), "SKÅDIS hook columns (40 mm apart)")?;
-    add_parameter(&p_rows, &layout.rows.to_string(), "SKÅDIS hook rows (40 mm apart)")?;
+    let rows_comment = if staggered {
+        "SKÅDIS hook rows, staggered: 20 mm apart, every other row between the columns"
+    } else {
+        "SKÅDIS hook rows (40 mm apart)"
+    };
+    add_parameter(&p_rows, &layout.rows.to_string(), rows_comment)?;
     add_parameter(&p_top, &format!("{} mm", r2(top)), "SKÅDIS hooks: from the face's top to the first row")?;
     added.extend([p_cols.clone(), p_rows.clone(), p_top.clone()]);
 
     // The side profile lies in a plane across the face, on the first column; the pattern counts
     // across from there. That plane is the midplane between the face's two side faces when it
     // has them, so the hooks stay centred when the part gets wider or narrower.
-    let sketch_name = format!("Skadis hook profile{label}");
     let plane_name = format!("Skadis hook plane{label}");
-    let offset = format!("({p_cols} - 1) * skadis_pitch / 2");
-    let centred = match side_faces(&face, right, amin, amax)? {
+    let base = match side_faces(&face, right, amin, amax)? {
         Some((left_pt, right_pt)) => {
             run(
                 "construct.plane.midplane",
                 json!({"a": {"face": r3(left_pt), "body": face.body}, "b": {"face": r3(right_pt), "body": face.body}, "name": plane_name}),
             )?;
-            run("sketch.create", json!({"plane": plane_name, "offset": offset, "name": sketch_name}))?;
-            true
+            json!(plane_name)
         }
         None => {
             notes.push(
                 "the face has no parallel side faces: the hooks follow the face in and out and its top edge, but not a change in its width"
                     .into(),
             );
-            run(
-                "sketch.create",
-                json!({"plane": {"origin": r3(origin), "x_dir": r6(n), "y_dir": r6(up)}, "offset": offset, "name": sketch_name}),
-            )?;
-            false
+            json!({"origin": r3(origin), "x_dir": r6(n), "y_dir": r6(up)})
         }
     };
+    let centred = base.is_string();
+    let ctx = SetContext { face: &face, size: &size, n, up, origin, uref, top, base, p_top: &p_top };
+
+    let mut features: Vec<String> = if centred { vec![plane_name.clone()] } else { Vec::new() };
+    let main_rows = if staggered { format!("ceil({p_rows} / 2)") } else { p_rows.clone() };
+    features.extend(hook_set(
+        &ctx,
+        &HookSet {
+            label: label.clone(),
+            offset: format!("({p_cols} - 1) * skadis_pitch / 2"),
+            down: 0.0,
+            down_expr: String::new(),
+            count1: p_cols.clone(),
+            count2: main_rows,
+        },
+    )?);
+    if staggered && layout.rows > 1 {
+        // The in-between rows: half a pitch lower and between the columns, one hook fewer.
+        features.extend(hook_set(
+            &ctx,
+            &HookSet {
+                label: format!("{label} between"),
+                offset: format!("({p_cols} - 2) * skadis_pitch / 2"),
+                down: size.pitch / 2.0,
+                down_expr: " + skadis_pitch / 2".into(),
+                count1: format!("{p_cols} - 1"),
+                count2: format!("floor({p_rows} / 2)"),
+            },
+        )?);
+        notes.push(format!("staggered: keep {p_rows} at 2 or more, the in-between rows need at least one row"));
+    }
+
+    // The midplane only carries the sketch: keep it out of sight.
+    // (SolidCraft 0.62.0 reports this as done inside a plugin run, then shows the plane anyway.)
+    if centred {
+        run("browser.visibility", json!({"visible": false, "items": [plane_name]}))?;
+    }
+
+    // Every hook is part of the picked body: no copy may float apart.
+    let m = run("inspect.measure", json!({}))?;
+    let stray: Vec<String> = m["bodies"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|b| b["name"].as_str())
+        .filter(|name| name.starts_with(&format!("{} (", face.body)))
+        .map(String::from)
+        .collect();
+    if !stray.is_empty() {
+        return Err(failed("solid.pattern.rectangular", format!("hooks came out as separate bodies: {}", stray.join(", "))));
+    }
+
+    let hooks: Vec<Value> = layout
+        .hooks()
+        .into_iter()
+        .map(|(col, row)| {
+            let (across, down) = fit::stem_centre(&layout, &size, top, col, row);
+            json!(r3(add(add(origin, scale(right, across)), scale(up, -down))))
+        })
+        .collect();
+
+    Ok(json!({
+        "body": face.body,
+        "face": {
+            "width": r2(span.width),
+            "height": r2(span.height),
+            "normal": r3(n),
+        },
+        "up": {"choice": up_label, "direction": r3(up)},
+        "columns": layout.cols,
+        "rows": layout.rows,
+        "room_for": {"columns": layout.cols_fit, "rows": layout.rows_fit},
+        "hooks": hooks,
+        "layout": if staggered { "staggered" } else { "grid" },
+        "clearance": clearance,
+        "features": features,
+        "follows_face": {"depth_and_top": true, "width": centred},
+        "pad": padded,
+        "parameters_added": added,
+        "notes": notes,
+    }))
+}
+
+/// SKÅDIS slots are 5 mm wide.
+const SLOT: f64 = 5.0;
+
+/// What every set of hooks of one run shares.
+struct SetContext<'a> {
+    face: &'a Face,
+    size: &'a HookSize,
+    n: V3,
+    up: V3,
+    /// On the face, centred across it, at the edge the rows count From top from.
+    origin: V3,
+    uref: f64,
+    top: f64,
+    /// The plane the profile sketches are offset from: the midplane's name, or an explicit plane.
+    base: Value,
+    p_top: &'a str,
+}
+
+/// One rectangular set of hooks: a profile on its first column, extruded, rounded and patterned.
+struct HookSet {
+    label: String,
+    /// From the base plane to the set's first column.
+    offset: String,
+    /// How much lower than the first row the set starts, mm, and the same as an expression to add.
+    down: f64,
+    down_expr: String,
+    count1: String,
+    count2: String,
+}
+
+/// Builds one set; returns its features.
+fn hook_set(c: &SetContext, set: &HookSet) -> Result<Vec<String>, PluginError> {
+    let (face, size, n, up, origin) = (c.face, c.size, c.n, c.up, c.origin);
+    let label = &set.label;
+    let top = c.top + set.down;
+    let sketch_name = format!("Skadis hook profile{label}");
+    run("sketch.create", json!({"plane": c.base, "offset": set.offset, "name": sketch_name}))?;
     let plane = sketch_frame(&sketch_name)?;
     let to_sketch = |q: V3| -> [f64; 2] {
         let d = sub(q, plane.origin);
@@ -224,10 +372,12 @@ fn add_hooks(params: &Value) -> Result<Value, PluginError> {
     for (i, rel) in [(0, "perpendicular"), (1, "parallel"), (2, "perpendicular"), (3, "parallel"), (4, "perpendicular")] {
         run(&format!("sketch.constraint.{rel}"), json!({"a": ids[i], "b": fl}))?;
     }
-    // The face line's top is the face's edge right above the first column; the rows count From
-    // top from the edge where it is lowest over the hooks, which can be further down.
-    let above = dot(face_line.top, up) - uref;
-    let top_value = if above.abs() < 0.005 { p_top.clone() } else { format!("{p_top} + {} mm", r3v(above)) };
+    // The face line's top is the face's edge right above the set's first column; the rows count
+    // From top from the edge where it is lowest over the hooks, which can be further down.
+    let above = dot(face_line.top, up) - c.uref;
+    let p_top = c.p_top;
+    let mut top_value = if above.abs() < 0.005 { p_top.to_string() } else { format!("{p_top} + {} mm", r3v(above)) };
+    top_value.push_str(&set.down_expr);
     run("sketch.dimension", json!({"entities": [face_line.top_point, start], "value": top_value}))?;
     run("sketch.dimension", json!({"entities": [ids[0]], "value": "skadis_board + skadis_tooth"}))?;
     run("sketch.dimension", json!({"entities": [ids[5]], "value": "skadis_height"}))?;
@@ -290,61 +440,15 @@ fn add_hooks(params: &Value) -> Result<Value, PluginError> {
             "features": [hook_name, rounds_name],
             // The offset moved the plane along its normal to the first column: count back.
             "dir1": r6(neg(plane.normal)),
-            "count1": p_cols,
+            "count1": set.count1,
             "spacing1": "skadis_pitch",
             "dir2": r6(neg(up)),
-            "count2": p_rows,
+            "count2": set.count2,
             "spacing2": "skadis_pitch",
             "name": pattern_name,
         }),
     )?;
-
-    // The midplane only carries the sketch: keep it out of sight.
-    // (SolidCraft 0.62.0 reports this as done inside a plugin run, then shows the plane anyway.)
-    if centred {
-        run("browser.visibility", json!({"visible": false, "items": [plane_name]}))?;
-    }
-
-    // Every hook is part of the picked body: no copy may float apart.
-    let m = run("inspect.measure", json!({}))?;
-    let stray: Vec<String> = m["bodies"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|b| b["name"].as_str())
-        .filter(|name| name.starts_with(&format!("{} (", face.body)))
-        .map(String::from)
-        .collect();
-    if !stray.is_empty() {
-        return Err(failed("solid.pattern.rectangular", format!("hooks came out as separate bodies: {}", stray.join(", "))));
-    }
-
-    let hooks: Vec<Value> = (0..layout.rows)
-        .flat_map(|row| (0..layout.cols).map(move |col| (col, row)))
-        .map(|(col, row)| {
-            let (across, down) = fit::stem_centre(&layout, &size, top, col, row);
-            json!(r3(add(add(origin, scale(right, across)), scale(up, -down))))
-        })
-        .collect();
-
-    Ok(json!({
-        "body": face.body,
-        "face": {
-            "width": r2(span.width),
-            "height": r2(span.height),
-            "normal": r3(n),
-        },
-        "up": {"choice": up_label, "direction": r3(up)},
-        "columns": layout.cols,
-        "rows": layout.rows,
-        "room_for": {"columns": layout.cols_fit, "rows": layout.rows_fit},
-        "hooks": hooks,
-        "features": if centred { json!([plane_name, sketch_name, hook_name, rounds_name, pattern_name]) } else { json!([sketch_name, hook_name, rounds_name, pattern_name]) },
-        "follows_face": {"depth_and_top": true, "width": centred},
-        "pad": padded,
-        "parameters_added": added,
-        "notes": notes,
-    }))
+    Ok(vec![sketch_name, hook_name, rounds_name, pattern_name])
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -806,16 +910,14 @@ fn backing_gaps(
     let (hw, hh) = (s.width / 2.0 - inset, s.height / 2.0 - inset);
     let mut pts: Vec<V3> = Vec::new();
     let mut which: Vec<(usize, usize)> = Vec::new();
-    for row in 0..l.rows {
-        for col in 0..l.cols {
-            let (across, down) = fit::stem_centre(l, s, top, col, row);
-            let c = add(add(origin, scale(right, across)), scale(up, -down));
-            for da in [-hw, 0.0, hw] {
-                for du in [-hh, 0.0, hh] {
-                    // Unrounded: on a slanted face rounding can put a point a hair off it.
-                    pts.push(add(add(c, scale(right, da)), scale(up, du)));
-                    which.push((col, row));
-                }
+    for (col, row) in l.hooks() {
+        let (across, down) = fit::stem_centre(l, s, top, col, row);
+        let c = add(add(origin, scale(right, across)), scale(up, -down));
+        for da in [-hw, 0.0, hw] {
+            for du in [-hh, 0.0, hh] {
+                // Unrounded: on a slanted face rounding can put a point a hair off it.
+                pts.push(add(add(c, scale(right, da)), scale(up, du)));
+                which.push((col, row));
             }
         }
     }
@@ -978,7 +1080,7 @@ fn shared_parameters(s: &HookSize) -> Vec<(&'static str, String, &'static str)> 
     let mm = |v: f64| format!("{} mm", r2(v));
     vec![
         ("skadis_pitch", mm(s.pitch), "SKÅDIS slot spacing, across and down"),
-        ("skadis_width", mm(s.width), "Hook width, across the 5 mm slot"),
+        ("skadis_width", "5 mm - 2 * skadis_clearance".to_string(), "Hook width, across the 5 mm slot"),
         ("skadis_height", mm(s.height), "Height of the stem through the slot"),
         ("skadis_board", mm(s.board), "Board thickness: gap between the part and the tooth"),
         ("skadis_tooth", mm(s.tooth), "Thickness of the tooth behind the board"),
