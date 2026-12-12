@@ -1,0 +1,6 @@
+{
+  "entry": "cut-voronoi",
+  "design": "shapes.sc",
+  "params": {"face": [{"type": "face", "body": "Rod", "index": 1, "point": [200, 40, 60]}], "cells": 150, "wall": 2, "radius": 2, "border": 12, "relax": 5, "seed": 1},
+  "expect": {"error": "invalid_input", "message": "use fewer"}
+}

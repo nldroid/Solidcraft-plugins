@@ -1,0 +1,28 @@
+{
+  "entry": "cut-voronoi",
+  "design": "cut-once.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Plate",
+        "index": 5,
+        "point": [
+          2,
+          2,
+          0
+        ]
+      }
+    ],
+    "cells": 10,
+    "wall": 3,
+    "radius": 1,
+    "border": 2,
+    "relax": 5,
+    "seed": 5
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "no cell fits inside the border"
+  }
+}

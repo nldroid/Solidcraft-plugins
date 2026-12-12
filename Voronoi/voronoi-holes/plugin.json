@@ -1,0 +1,123 @@
+{
+  "id": "voronoi-holes",
+  "name": "Voronoi Holes",
+  "version": "0.1.0",
+  "description": "Click a flat face: cuts a Voronoi pattern of round-cornered holes through the part, leaving a lattice of even walls and a solid border. The seed makes the pattern.",
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "runtime": {
+    "module": "voronoi-holes.wasm",
+    "commands": [
+      "inspect.measure",
+      "inspect.classify_points",
+      "model.faces",
+      "model.edges",
+      "model.body_features",
+      "sketch.create",
+      "sketch.inspect",
+      "sketch.line",
+      "sketch.fillet",
+      "sketch.constraint.fix",
+      "sketch.solve",
+      "sketch.finish",
+      "solid.extrude"
+    ],
+    "entries": [
+      {
+        "name": "cut-voronoi",
+        "effect": "edit",
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "Voronoi Holes"
+          }
+        ],
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Cut holes",
+          "required": [
+            "face",
+            "cells",
+            "wall",
+            "radius",
+            "border",
+            "relax",
+            "seed"
+          ],
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat face to cut the holes through. They go straight through the part, away from the face.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "cells": {
+              "type": "integer",
+              "title": "Cells",
+              "default": 40,
+              "minimum": 2,
+              "maximum": 150,
+              "description": "How many cells the face is divided into. The cells along the edges are left out when they would cross the border, so there are fewer holes than cells."
+            },
+            "wall": {
+              "type": "number",
+              "title": "Wall",
+              "unit": "mm",
+              "default": 2,
+              "minimum": 0.2,
+              "description": "Width of the walls between the holes."
+            },
+            "radius": {
+              "type": "number",
+              "title": "Corner radius",
+              "unit": "mm",
+              "default": 2,
+              "minimum": 0,
+              "description": "Rounding of the holes' corners. A cell too small for the wall and this rounding gets no hole."
+            },
+            "border": {
+              "type": "number",
+              "title": "Border",
+              "unit": "mm",
+              "default": 5,
+              "minimum": 0,
+              "description": "Solid material kept along the face's edges and round holes already in it. Cells that would reach into it are left out whole."
+            },
+            "relax": {
+              "type": "integer",
+              "title": "Relaxation",
+              "default": 5,
+              "minimum": 0,
+              "maximum": 50,
+              "description": "How many times the cells are evened out (Lloyd's method). 0: as random as it gets; 10 or more: close to even."
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Seed",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 999999,
+              "description": "Picks the pattern: the same seed and settings give the same holes. Try another for a different pattern."
+            }
+          },
+          "x-solidcraft-icon": "icons/voronoi-holes.svg"
+        }
+      }
+    ],
+    "limits": {
+      "fuel": 20000000000,
+      "memory_mib": 64,
+      "deadline_ms": 30000
+    }
+  }
+}

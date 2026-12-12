@@ -1,0 +1,45 @@
+{
+  "entry": "cut-voronoi",
+  "design": "cut-once.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Holed",
+        "index": 2,
+        "point": [
+          20,
+          130,
+          4
+        ]
+      }
+    ],
+    "cells": 20,
+    "wall": 2,
+    "radius": 2,
+    "border": 4,
+    "relax": 5,
+    "seed": 9
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "holes": 20,
+        "left_out": 0,
+        "too_small": 0,
+        "open_area_mm2": 4091.75,
+        "features": [
+          "Voronoi holes 2 sketch",
+          "Voronoi holes 2"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 69682.991
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

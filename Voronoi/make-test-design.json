@@ -1,0 +1,10 @@
+[
+ {"command": "solid.box", "params": {"corner": [0, 0, 0], "length": 120, "width": 80, "height": 4, "name": "Plate", "body_name": "Plate"}},
+ {"command": "solid.box", "params": {"corner": [0, 120, 0], "length": 120, "width": 80, "height": 4, "name": "Holed", "body_name": "Holed"}},
+ {"command": "solid.box", "params": {"corner": [60, 160, -1], "length": 70, "width": 50, "height": 6, "operation": "cut", "targets": ["Holed"], "name": "Notch"}},
+ {"command": "solid.cylinder", "params": {"base": [30, 160, 0], "radius": 6, "height": 4, "operation": "cut", "targets": ["Holed"], "name": "Bolt hole"}},
+ {"command": "solid.cylinder", "params": {"base": [200, 40, 0], "radius": 15, "height": 60, "name": "Rod", "body_name": "Rod"}},
+ {"command": "model.faces", "params": {"body": "Plate"}},
+ {"command": "model.faces", "params": {"body": "Holed"}},
+ {"command": "model.faces", "params": {"body": "Rod"}}
+]
