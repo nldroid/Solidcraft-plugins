@@ -1,7 +1,7 @@
 {
   "id": "snap-fit-pins",
   "name": "Snap Fit Pins",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Click the flat end of a round boss: cuts a snap-fit hole and makes a separate two-sided barbed pin, sized for the face, flattened to print lying down for strength.",
   "capabilities": [
     "commands@0.2",
@@ -22,7 +22,18 @@
       "solid.box",
       "solid.extrude",
       "storage.get",
-      "storage.patch"
+      "storage.patch",
+      "model.edges",
+      "construct.axis.through_cylinder",
+      "construct.point.center",
+      "construct.plane.at_angle",
+      "sketch.inspect",
+      "sketch.project",
+      "sketch.group.make",
+      "sketch.constraint.coincident",
+      "sketch.constraint.collinear",
+      "sketch.solve",
+      "browser.visibility"
     ],
     "entries": [
       {

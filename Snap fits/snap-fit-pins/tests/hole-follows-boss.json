@@ -1,0 +1,13 @@
+{
+  "entry": "snap-pin",
+  "design": "movable-boss.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Bar", "index": 7, "point": [10.65, -3.036, 17.0]}],
+    "make": "hole_only", "clearance": "0.20", "material": "pla", "pin_diameter": "auto"
+  },
+  "expect": {
+    "reply": {"result": {"face": {"diameter": 10, "centre": [10, 0, 17]}, "hole": {"diameter": 5.4}}},
+    "model": {"body_count": 1, "total": {"volume_mm3": 3319.6311}},
+    "tolerance": 0.0001
+  }
+}

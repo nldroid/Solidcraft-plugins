@@ -145,6 +145,9 @@ struct Face {
     diameter: Option<f64>,
     /// How much material lies under the centre along `-normal`, mm.
     depth: f64,
+    /// A point on the face's round outer edge, when it has one: the hole is tied to it, so it
+    /// follows the boss when the boss moves or changes height.
+    rim: Option<[f64; 3]>,
 }
 
 fn read_face(params: &Value) -> Result<Face, PluginError> {
@@ -192,7 +195,31 @@ fn read_face(params: &Value) -> Result<Face, PluginError> {
         .ok_or_else(|| invalid("face", "could not read the face's normal"))?;
 
     let depth = material_depth(&body, centre, normal)?;
-    Ok(Face { body, centre, normal, diameter, depth })
+    let rim = match diameter {
+        Some(d) => rim_edge(&body, info["name"].as_str().unwrap_or_default(), centre, d / 2.0)?,
+        None => None,
+    };
+    Ok(Face { body, centre, normal, diameter, depth, rim })
+}
+
+/// A point on the face's circular outer edge: a closed edge of the face at the circle's radius.
+fn rim_edge(body: &str, face_name: &str, centre: [f64; 3], radius: f64) -> Result<Option<[f64; 3]>, PluginError> {
+    if face_name.is_empty() {
+        return Ok(None);
+    }
+    let edges = run("model.edges", json!({"body": body}))?;
+    for e in edges["edges"].as_array().into_iter().flatten() {
+        let name = e["name"].as_str().unwrap_or_default();
+        if !name.split('|').any(|f| f == face_name) {
+            continue;
+        }
+        let (Some(a), Some(b), Some(m)) = (vec3(&e["start"]), vec3(&e["end"]), vec3(&e["mid"])) else { continue };
+        let closed = dist(a, b) < 1e-6;
+        if closed && (dist(m, centre) - radius).abs() < 0.01 {
+            return Ok(Some(m));
+        }
+    }
+    Ok(None)
 }
 
 /// Walk into the body from `centre` along `-normal` and return how far it stays solid.
@@ -245,23 +272,29 @@ fn cut_hole(face: &Face, s: &Sizing, run_no: u64) -> Result<(), PluginError> {
         [0.0, -bottom],
     ];
     let name = format!("Snap hole {run_no}");
-    let sk = run(
-        "sketch.create",
-        json!({"plane": {"origin": face.centre, "x_dir": u, "y_dir": n}, "name": format!("{name} profile")}),
-    )?;
-    let sketch_id = sk["sketch"].clone();
-    run("sketch.line", json!({"points": pts, "closed": true}))?;
-    run("sketch.finish", json!({}))?;
-    let cut = run(
-        "solid.revolve",
-        json!({
-            "sketch": sketch_id,
-            "axis": {"type": "sketch_axis", "axis": "y"},
-            "operation": "cut",
-            "targets": [face.body],
-            "name": name,
-        }),
-    )?;
+    let cut = match face.rim {
+        Some(rim) => cut_linked(face, rim, &pts, &name)?,
+        None => {
+            // A face that is not round: the hole stays where it was clicked.
+            let sk = run(
+                "sketch.create",
+                json!({"plane": {"origin": face.centre, "x_dir": u, "y_dir": n}, "name": format!("{name} profile")}),
+            )?;
+            let sketch_id = sk["sketch"].clone();
+            run("sketch.line", json!({"points": pts, "closed": true}))?;
+            run("sketch.finish", json!({}))?;
+            run(
+                "solid.revolve",
+                json!({
+                    "sketch": sketch_id,
+                    "axis": {"type": "sketch_axis", "axis": "y"},
+                    "operation": "cut",
+                    "targets": [face.body],
+                    "name": name,
+                }),
+            )?
+        }
+    };
     let changed = cut["changed_bodies"].as_array().map(|a| !a.is_empty()).unwrap_or(true);
     if !changed {
         return Err(PluginError::CommandFailed(craft::plugin::types::CommandFailure {
@@ -270,6 +303,87 @@ fn cut_hole(face: &Face, s: &Sizing, run_no: u64) -> Result<(), PluginError> {
         }));
     }
     Ok(())
+}
+
+/// The hole on a round boss, tied to it: the profile lies on a plane through the boss's axis,
+/// held as one rigid group whose top centre sits on the boss's end and whose side runs along the
+/// axis, and it turns about that axis. Move the boss or change its height and the hole goes along.
+/// `profile` is in (radius, along the outward normal) from the face's centre.
+fn cut_linked(face: &Face, rim: [f64; 3], profile: &[[f64; 2]], name: &str) -> Result<Value, PluginError> {
+    let n = face.normal;
+    let axis_name = format!("{name} axis");
+    let centre_name = format!("{name} centre");
+    let plane_name = format!("{name} plane");
+    let sketch_name = format!("{name} profile");
+    run("construct.axis.through_cylinder", json!({"face": {"edge": r3(rim)}, "name": axis_name}))?;
+    run("construct.point.center", json!({"of": {"edge": r3(rim)}, "name": centre_name}))?;
+    // The world plane the axis lies most in, turned to hold the axis: it follows the axis.
+    let bases = [("XY", [0.0, 0.0, 1.0]), ("XZ", [0.0, 1.0, 0.0]), ("YZ", [1.0, 0.0, 0.0])];
+    let base = bases.iter().min_by(|a, b| dot(a.1, n).abs().total_cmp(&dot(b.1, n).abs())).map(|b| b.0).unwrap_or("XZ");
+    run(
+        "construct.plane.at_angle",
+        json!({"axis": axis_name, "base": base, "angle": "0 deg", "through_axis": true, "name": plane_name}),
+    )?;
+    run("sketch.create", json!({"plane": plane_name, "name": sketch_name}))?;
+    let sk = run("sketch.inspect", json!({"sketch": sketch_name}))?;
+    let w = &sk["world_plane"];
+    let (Some(origin), Some(x), Some(y)) = (vec3(&w["origin"]), vec3(&w["x_dir"]), vec3(&w["y_dir"])) else {
+        return Err(failed("sketch.inspect", "the hole's sketch has no plane"));
+    };
+    let (x, y) = (unit(x), unit(y));
+    // Across the boss, in the sketch plane.
+    let across = {
+        let a = sub(x, scale(n, dot(x, n)));
+        if dot(a, a) > 1e-6 { unit(a) } else { unit(sub(y, scale(n, dot(y, n)))) }
+    };
+    let to_sketch = |rho: f64, h: f64| -> [f64; 2] {
+        let q = add(add(face.centre, scale(across, rho)), scale(n, h));
+        let d = sub(q, origin);
+        [r3v(dot(d, x)), r3v(dot(d, y))]
+    };
+
+    let linked = run("sketch.project", json!({"refs": [{"point": centre_name}, {"axis": axis_name}], "construction": true}))?;
+    let (Some(centre_pt), Some(axis_line)) =
+        (linked["created"]["points"][0].as_str(), linked["created"]["curves"][0].as_str())
+    else {
+        return Err(failed("sketch.project", format!("the boss's centre and axis did not project: {linked}")));
+    };
+    let pts: Vec<[f64; 2]> = profile.iter().map(|p| to_sketch(p[0], p[1])).collect();
+    let drawn = run("sketch.line", json!({"points": pts, "closed": true}))?;
+    let mut curves: Vec<String> = ids(&drawn["created"]["curves"]);
+    // The last line runs back up the axis to the start.
+    let Some(on_axis) = curves.last().cloned() else {
+        return Err(failed("sketch.line", "the hole's profile came out empty"));
+    };
+    // From the face's centre to the profile's top: the point that sits on the boss's end.
+    let stub = run(
+        "sketch.line",
+        json!({"points": [to_sketch(0.0, 0.0), pts[0]], "construction": true}),
+    )?;
+    let stub_start = stub["created"]["points"][0].as_str().map(String::from);
+    curves.extend(ids(&stub["created"]["curves"]));
+    let Some(stub_start) = stub_start else {
+        return Err(failed("sketch.line", format!("the hole's centre line came out wrong: {stub}")));
+    };
+    run("sketch.group.make", json!({"curves": curves, "origin": stub_start, "name": format!("{name} shape")}))?;
+    run("sketch.constraint.coincident", json!({"a": stub_start, "b": centre_pt}))?;
+    run("sketch.constraint.collinear", json!({"a": on_axis, "b": axis_line}))?;
+    let solve = run("sketch.solve", json!({}))?;
+    if solve["dof"].as_i64().unwrap_or(0) != 0 || solve["profiles"].as_i64() != Some(1) {
+        return Err(failed("sketch.solve", format!("the hole's profile is not tied down: {solve}")));
+    }
+    run("sketch.finish", json!({}))?;
+    let cut = run(
+        "solid.revolve",
+        json!({"sketch": sketch_name, "axis": axis_name, "operation": "cut", "targets": [face.body], "name": name}),
+    )?;
+    // Helpers only: keep them out of sight.
+    let _ = run("browser.visibility", json!({"visible": false, "items": [axis_name, centre_name, plane_name]}));
+    Ok(cut)
+}
+
+fn ids(v: &Value) -> Vec<String> {
+    v.as_array().into_iter().flatten().filter_map(|c| c.as_str().map(String::from)).collect()
 }
 
 /// The pin: a revolved barbed profile along X, flattened top and bottom so it lies on the bed,
@@ -415,6 +529,31 @@ fn unit(v: [f64; 3]) -> [f64; 3] {
 fn perpendicular(n: [f64; 3]) -> [f64; 3] {
     let a = if n[0].abs() < 0.9 { [1.0, 0.0, 0.0] } else { [0.0, 1.0, 0.0] };
     unit([n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]])
+}
+
+fn failed(command: &str, reason: impl ToString) -> PluginError {
+    PluginError::CommandFailed(craft::plugin::types::CommandFailure { command: command.into(), reason: reason.to_string() })
+}
+
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+fn add(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+fn scale(a: [f64; 3], k: f64) -> [f64; 3] {
+    [a[0] * k, a[1] * k, a[2] * k]
+}
+fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
+    let d = sub(a, b);
+    dot(d, d).sqrt()
+}
+fn r3v(x: f64) -> f64 {
+    let r = (x * 1000.0).round() / 1000.0;
+    if r == 0.0 { 0.0 } else { r }
 }
 
 fn r2(x: f64) -> f64 {
