@@ -9,7 +9,7 @@ Command plugins for the SolidCraft CAD app, written in Rust and compiled to WebA
 
 ## Install
 
-Each plugin folder has a ready-made zip: `Skadis hook/skadis-hooks.zip` and `Snap fits/snap-fit-pins.zip`. In SolidCraft, open **Preferences › Plugins › Install** and pick the zip. The plugin's button appears in the **Model** ribbon.
+Download the zip of a plugin from [Releases](https://github.com/nldroid/Solidcraft-plugins/releases). Each plugin has its own releases, tagged `skadis-hooks-v…` and `snap-fit-pins-v…`. In SolidCraft, open **Preferences › Plugins › Install** and pick the zip. The plugin's button appears in the **Model** ribbon.
 
 ## Layout
 
