@@ -1,0 +1,21 @@
+# Snap Fit Pins (SolidCraft plugin)
+
+Click the flat end of a round boss. The plugin cuts a snap-fit hole into it and makes a separate two-sided barbed pin to join it to a mating part. The pin is sized for the boss and flattened, so it prints lying down for strength.
+
+![A boss with a snap-fit hole, and its barbed pin printed lying down](images/snap-pin.png)
+
+## Use
+
+1. **Hole + pin** on the first part: cuts the hole and makes the pin.
+2. **Hole for the last pin** on the mating part: cuts a hole that fits the same pin.
+3. **Hole only** cuts a hole sized from the face, without making a pin.
+
+| Option | Meaning |
+|---|---|
+| Clearance | Gap between pin and hole, per side. 0.20 mm suits most FDM printers. |
+| Pin material | PLA, PETG, ABS/ASA or nylon. Sets how far the prongs may bend, and so how long they are. |
+| Pin diameter | Sized from the boss, or a fixed diameter. |
+
+## Build
+
+From Git Bash, run `./build.sh`. It runs the unit tests, builds and checks the plugin, runs the test cases, and writes `snap-fit-pins.zip`. See the [main README](../README.md) for what you need installed.
