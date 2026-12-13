@@ -6,7 +6,7 @@ Command plugins for the SolidCraft CAD app, written in Rust and compiled to WebA
 |---|---|
 | [SKÅDIS Hooks](Skadis%20hook/skadis-hooks/) | Click the back face of a part: adds IKEA SKÅDIS pegboard hooks on the 40 mm grid, with +Z as up. Fill or pick the columns and rows. It works on faces with slanted, stepped or curvy top edges, and every count and size becomes a design parameter. |
 | [Snap Fit Pins](Snap%20fits/snap-fit-pins/) | Click the flat end of a round boss: cuts a snap-fit hole and makes a separate two-sided barbed pin, sized for the boss and flattened to print lying down for strength. |
-| [Voronoi Holes](Voronoi/voronoi-holes/) | Click a flat face: cuts a Voronoi pattern of round-cornered holes through the part, leaving a lattice of even walls and a solid border along the edges and around existing holes. Set the cell count, wall, corner radius, border, relaxation and seed. |
+| [Voronoi Holes](Voronoi/voronoi-holes/) | Click a flat face: cuts a pattern of round-cornered holes through the part (Voronoi, honeycomb, square, diamond, triangle or round), leaving a lattice of even walls and a solid border along the edges and around existing holes. |
 
 ## Install
 

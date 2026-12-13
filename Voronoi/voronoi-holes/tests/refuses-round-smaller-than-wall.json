@@ -1,0 +1,6 @@
+{
+  "entry": "cut-voronoi",
+  "design": "shapes.sc",
+  "params": {"face": [{"type": "face", "body": "Plate", "index": 0, "point": [60, 40, 4]}], "pattern": "round", "size": 2, "wall": 2},
+  "expect": {"error": "invalid_input", "message": "larger than the wall"}
+}

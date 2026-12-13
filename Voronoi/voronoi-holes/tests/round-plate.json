@@ -1,0 +1,42 @@
+{
+  "entry": "cut-voronoi",
+  "design": "shapes.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Plate",
+        "index": 0,
+        "point": [
+          60.0,
+          40.0,
+          4.0
+        ]
+      }
+    ],
+    "pattern": "round",
+    "wall": 2,
+    "border": 5
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "holes": 121,
+        "left_out": 50,
+        "too_small": 0,
+        "open_area_mm2": 3421.19,
+        "features": [
+          "Round holes sketch",
+          "Round holes"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 95474.334
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

@@ -1,8 +1,8 @@
 {
   "id": "voronoi-holes",
   "name": "Voronoi Holes",
-  "version": "0.1.0",
-  "description": "Click a flat face: cuts a Voronoi pattern of round-cornered holes through the part, leaving a lattice of even walls and a solid border. The seed makes the pattern.",
+  "version": "0.2.0",
+  "description": "Click a flat face: cuts a pattern of round-cornered holes through the part (Voronoi, honeycomb, square, diamond, triangle or round), leaving a lattice of even walls and a solid border.",
   "capabilities": [
     "commands@0.2"
   ],
@@ -17,6 +17,7 @@
       "sketch.create",
       "sketch.inspect",
       "sketch.line",
+      "sketch.circle.center",
       "sketch.fillet",
       "sketch.constraint.fix",
       "sketch.solve",
@@ -39,13 +40,7 @@
           "x-solidcraft-field-order": "declared",
           "x-solidcraft-submit-label": "Cut holes",
           "required": [
-            "face",
-            "cells",
-            "wall",
-            "radius",
-            "border",
-            "relax",
-            "seed"
+            "face"
           ],
           "properties": {
             "face": {
@@ -61,13 +56,94 @@
                 ]
               }
             },
+            "pattern": {
+              "type": "string",
+              "title": "Pattern",
+              "default": "voronoi",
+              "description": "The shape of the cells. Voronoi: irregular cells from random seeds. The others: one shape on a regular grid, centred on the face.",
+              "oneOf": [
+                {
+                  "const": "voronoi",
+                  "title": "Voronoi"
+                },
+                {
+                  "const": "honeycomb",
+                  "title": "Honeycomb"
+                },
+                {
+                  "const": "square",
+                  "title": "Square"
+                },
+                {
+                  "const": "diamond",
+                  "title": "Diamond"
+                },
+                {
+                  "const": "triangle",
+                  "title": "Triangle"
+                },
+                {
+                  "const": "round",
+                  "title": "Round holes"
+                }
+              ]
+            },
             "cells": {
               "type": "integer",
               "title": "Cells",
               "default": 40,
               "minimum": 2,
               "maximum": 150,
-              "description": "How many cells the face is divided into. The cells along the edges are left out when they would cross the border, so there are fewer holes than cells."
+              "description": "How many cells the face is divided into. The cells along the edges are left out when they would cross the border, so there are fewer holes than cells.",
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "eq": "voronoi"
+              }
+            },
+            "size": {
+              "type": "number",
+              "title": "Cell size",
+              "unit": "mm",
+              "default": 10,
+              "minimum": 1,
+              "description": "From one cell's centre to the next. For triangles, the length of a side. A round hole is this minus the wall across.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "pattern",
+                  "eq": "voronoi"
+                }
+              },
+              "x-solidcraft-defaults": [
+                {
+                  "when": {
+                    "field": "pattern",
+                    "eq": "round"
+                  },
+                  "value": 8
+                },
+                {
+                  "when": {
+                    "field": "pattern",
+                    "eq": "triangle"
+                  },
+                  "value": 20
+                }
+              ]
+            },
+            "angle": {
+              "type": "number",
+              "title": "Angle",
+              "unit": "deg",
+              "default": 0,
+              "minimum": -360,
+              "maximum": 360,
+              "description": "Turns the grid on the face.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "pattern",
+                  "eq": "voronoi"
+                }
+              }
             },
             "wall": {
               "type": "number",
@@ -83,7 +159,13 @@
               "unit": "mm",
               "default": 2,
               "minimum": 0,
-              "description": "Rounding of the holes' corners. A cell too small for the wall and this rounding gets no hole."
+              "description": "Rounding of the holes' corners. A cell too small for the wall and this rounding gets no hole.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "pattern",
+                  "eq": "round"
+                }
+              }
             },
             "border": {
               "type": "number",
@@ -99,7 +181,11 @@
               "default": 5,
               "minimum": 0,
               "maximum": 50,
-              "description": "How many times the cells are evened out (Lloyd's method). 0: as random as it gets; 10 or more: close to even."
+              "description": "How many times the cells are evened out (Lloyd's method). 0: as random as it gets; 10 or more: close to even.",
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "eq": "voronoi"
+              }
             },
             "seed": {
               "type": "integer",
@@ -107,7 +193,11 @@
               "default": 1,
               "minimum": 0,
               "maximum": 999999,
-              "description": "Picks the pattern: the same seed and settings give the same holes. Try another for a different pattern."
+              "description": "Picks the pattern: the same seed and settings give the same holes. Try another for a different pattern.",
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "eq": "voronoi"
+              }
             }
           },
           "x-solidcraft-icon": "icons/voronoi-holes.svg"

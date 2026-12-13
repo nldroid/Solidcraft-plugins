@@ -1,0 +1,45 @@
+{
+  "entry": "cut-voronoi",
+  "design": "shapes.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Holed",
+        "index": 2,
+        "point": [
+          20.0,
+          130.0,
+          4.0
+        ]
+      }
+    ],
+    "pattern": "honeycomb",
+    "size": 8,
+    "angle": 30,
+    "wall": 2,
+    "radius": 1,
+    "border": 5
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "holes": 66,
+        "left_out": 63,
+        "too_small": 0,
+        "open_area_mm2": 2036.39,
+        "features": [
+          "Honeycomb holes sketch",
+          "Honeycomb holes"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 101013.549
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

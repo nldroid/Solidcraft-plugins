@@ -1,0 +1,44 @@
+{
+  "entry": "cut-voronoi",
+  "design": "shapes.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Plate",
+        "index": 0,
+        "point": [
+          60.0,
+          40.0,
+          4.0
+        ]
+      }
+    ],
+    "pattern": "square",
+    "size": 12,
+    "wall": 2.5,
+    "radius": 1.5,
+    "border": 5
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "holes": 45,
+        "left_out": 32,
+        "too_small": 0,
+        "open_area_mm2": 3974.34,
+        "features": [
+          "Square holes sketch",
+          "Square holes"
+        ]
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 93261.766
+      }
+    },
+    "tolerance": 0.0001
+  }
+}
