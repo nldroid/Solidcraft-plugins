@@ -2,7 +2,7 @@
 
 Click a flat face of a part and the plugin cuts a Voronoi pattern of round-cornered holes through it. What's left is a lattice of walls, all the same width, with a solid border along the face's edges.
 
-![A rounded panel with four bolt holes and a Voronoi lattice cut through it](images/panel.png)
+![A rounded panel with four bolt holes and a Voronoi lattice cut through it](../images/panel.png)
 
 **Download:** get `voronoi-holes.zip` from the [Voronoi Holes releases](https://github.com/nldroid/Solidcraft-plugins/releases?q=voronoi-holes&expanded=true), then in SolidCraft open **Preferences › Plugins › Install** and pick it.
 
@@ -30,4 +30,4 @@ Only flat faces are accepted. A SolidCraft plugin can make at most 256 host call
 
 ## Build
 
-`./build.sh` in Git Bash runs the unit tests, builds the WASM component, runs `plugin check` and `plugin test` (tests/*.json on tests/shapes.sc and tests/cut-once.sc), and writes `voronoi-holes.zip` (not kept in git: released zips are on the Releases page). `make-test-design.json` is the script that made `tests/shapes.sc`: `solidcraft-cli run make-test-design.json --save voronoi-holes/tests/shapes.sc`.
+From Git Bash, run `./build.sh` in the folder above this one. It runs the unit tests, builds the WASM component, runs `plugin check` and `plugin test` (tests/*.json on tests/shapes.sc and tests/cut-once.sc), and writes `voronoi-holes.zip` (not kept in git: released zips are on the Releases page). `make-test-design.json` (also one folder up) is the script that made `tests/shapes.sc`: `solidcraft-cli run make-test-design.json --save voronoi-holes/tests/shapes.sc`.
