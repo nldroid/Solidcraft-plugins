@@ -15,6 +15,8 @@ Opens an SVG drawing as a multi-colour coaster. Every fill colour in the drawing
 - **Colour layer**: how deep the colours go. Below it the coaster is one colour, so the printer only changes filament in the top layers.
 - **Base colour**: the colour of the base and the edge, as `#rrggbb`. Empty: white under a circle or square, or the colour of the drawing's largest shape for an outline.
 
+![The SVG as coaster dialog beside a rounded-square coaster with a red and a green star and a green ring on white](../images/dialog.png)
+
 ## What it makes
 
 - A sketch per shape in the drawing, the base (one body, the whole thickness), and per shape, in the order the drawing paints them, a cut and a body in the colour layer. A shape drawn over another one takes its place, so parts never overlap.
