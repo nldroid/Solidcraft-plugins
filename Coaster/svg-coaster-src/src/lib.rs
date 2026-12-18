@@ -48,6 +48,7 @@ mod wasm_entry {
             control::progress(0.6, "Checking the coaster");
             check(&c.design, &mut c.report);
             evaluate::reset();
+            import::fit_report(&mut c.report);
 
             control::progress(0.9, "Opening the coaster");
             for chunk in c.design.chunks(1 << 20) {
@@ -69,14 +70,20 @@ mod wasm_entry {
         };
         let inspect: Value = serde_json::from_str(&inspect).unwrap_or_default();
         let measure: Value = serde_json::from_str(&measure).unwrap_or_default();
-        let failed: Vec<String> = inspect["timeline"]
+        let failed: Vec<(String, String)> = inspect["timeline"]
             .as_array()
-            .map(|t| t.iter().filter(|f| !f["error"].is_null()).map(|f| format!("{}: {}", f["name"].as_str().unwrap_or("?"), f["error"].as_str().unwrap_or("failed"))).collect())
+            .map(|t| t.iter().filter(|f| !f["error"].is_null()).map(|f| (f["name"].as_str().unwrap_or("?").to_string(), f["error"].as_str().unwrap_or("failed").to_string())).collect())
             .unwrap_or_default();
         if !failed.is_empty() {
+            let n = failed.len();
+            report["summary"] = json!(format!(
+                "{} {n} feature{} did not build: see below.",
+                report["summary"].as_str().unwrap_or(""),
+                if n == 1 { "" } else { "s" }
+            ));
             if let Some(items) = report["items"].as_array_mut() {
-                for f in &failed {
-                    items.push(json!({"severity": "degraded", "title": "Features that did not build", "subject": "", "message": f, "code": "feature"}));
+                for (name, error) in &failed {
+                    items.push(json!({"severity": "degraded", "title": "A feature did not build", "subject": name, "message": format!("{name}: {error}"), "code": "feature"}));
                 }
             }
         }

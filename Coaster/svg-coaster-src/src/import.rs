@@ -157,6 +157,26 @@ pub fn convert(data: &[u8], file: &str, s: &Settings) -> Result<Converted, Strin
     Ok(Converted { design, report })
 }
 
+/// Keep the report within what the app takes: at most 4096 items of printable text, a message
+/// of at most 1024 characters, a subject of 256, a title of 120 and a code of 128, a summary of
+/// 240. Errors from the app's own kernel can be longer, or span lines.
+pub fn fit_report(report: &mut Value) {
+    fn clean(v: &mut Value, max: usize) {
+        let t: String = v.as_str().unwrap_or("").chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+        let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
+        *v = json!(if t.chars().count() > max { t.chars().take(max - 1).collect::<String>() + "…" } else { t });
+    }
+    clean(&mut report["summary"], 240);
+    if let Some(items) = report["items"].as_array_mut() {
+        items.truncate(4096);
+        for it in items {
+            for (k, max) in [("message", 1024), ("subject", 256), ("title", 120), ("code", 128)] {
+                clean(&mut it[k], max);
+            }
+        }
+    }
+}
+
 fn num(x: f64) -> String {
     let s = format!("{:.2}", x);
     s.trim_end_matches('0').trim_end_matches('.').to_string()
@@ -165,6 +185,18 @@ fn num(x: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn report_fits_the_app() {
+        let mut r = json!({"summary": "s".repeat(300), "items": [
+            {"severity": "degraded", "title": "t", "subject": "White 1 cut", "message": format!("line one\nline\ttwo {}", "x".repeat(2000)), "code": "feature"}
+        ]});
+        fit_report(&mut r);
+        assert_eq!(r["summary"].as_str().unwrap().chars().count(), 240);
+        let m = r["items"][0]["message"].as_str().unwrap();
+        assert!(m.starts_with("line one line two x") && m.chars().count() == 1024 && !m.chars().any(|c| c.is_control()));
+        assert_eq!(r["items"][0]["subject"], "White 1 cut");
+    }
 
     #[test]
     fn defaults_and_refusals() {

@@ -7,7 +7,14 @@ export PATH="$HOME/.cargo/bin:$PATH"
 CLI="/c/Program Files/SolidCraft/solidcraft-cli.exe"
 
 echo "== unit tests (svg coaster)"
+# gcc's own path breaks on a space (C:/Users/First Last/...) when it looks for default-manifest.o:
+# point it at that file's folder by its short, spaceless name.
+MANIFEST=$(x86_64-w64-mingw32-gcc -print-file-name=default-manifest.o 2>/dev/null || true)
+if [ -f "$MANIFEST" ]; then
+  export RUSTFLAGS="-C link-arg=-B$(cygpath -m -s "$(dirname "$MANIFEST")")/"
+fi
 (cd svg-coaster-src && cargo test --quiet)
+unset RUSTFLAGS
 
 echo "== build component"
 (cd svg-coaster-src && cargo build --release --target wasm32-unknown-unknown --quiet)

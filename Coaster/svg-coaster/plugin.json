@@ -1,7 +1,7 @@
 {
   "id": "svg-coaster",
   "name": "SVG Coaster",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opens an SVG as a multi-colour coaster: every fill colour becomes its own part in a top colour layer on a solid base, so a 3MF export keeps the colours for a multi-colour printer.",
   "capabilities": [
     "formats@0.2",

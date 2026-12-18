@@ -24,6 +24,14 @@ impl Seg {
             Seg::Line(_, b) | Seg::Cubic(_, _, _, b) => *b,
         }
     }
+    /// The same segment starting at `p`; a curve's first control point moves along, so it
+    /// leaves in the same direction.
+    fn with_start(&self, p: P) -> Seg {
+        match self {
+            Seg::Line(_, b) => Seg::Line(p, *b),
+            Seg::Cubic(a, c1, c2, b) => Seg::Cubic(p, [c1[0] + p[0] - a[0], c1[1] + p[1] - a[1]], *c2, *b),
+        }
+    }
     fn map(&self, f: &impl Fn(P) -> P) -> Seg {
         match self {
             Seg::Line(a, b) => Seg::Line(f(*a), f(*b)),
@@ -172,9 +180,14 @@ pub fn read(data: &[u8]) -> Result<Drawing, String> {
     let c = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
     let place = |p: P| -> P { [p[0] - c[0], -(p[1] - c[1])] };
     let eps = drawn[0].max(drawn[1]) * 1e-5;
+    // Lines this short are below what SolidCraft keeps as an edge (a 2 µm line on a 90 mm
+    // coaster is dropped, and the loop around it opens); 1/1000 of the drawing is 0.09 mm there,
+    // far below what a printer shows.
+    let snap = drawn[0].max(drawn[1]) * 1e-3;
     let mut shapes = Vec::new();
     for (colour, rule, loops) in raw {
-        let loops: Vec<Loop> = loops.iter().map(|l| l.iter().map(|s| s.map(&place)).collect()).collect();
+        let loops: Vec<Loop> =
+            loops.iter().map(|l| tidy(l.iter().map(|s| s.map(&place)).collect(), snap)).collect();
         let colour = colour.unwrap_or([128, 128, 128]);
         if let Some(s) = boundaries(colour, rule, loops, eps) {
             shapes.push(s);
@@ -288,6 +301,41 @@ fn loops_of(path: &usvg::tiny_skia_path::Path) -> Vec<Loop> {
     // A loop with no area (a lone line drawn back on itself) bounds nothing.
     loops.retain(|l| area(&polygon(l)).abs() > 0.0);
     loops
+}
+
+/// Take out lines shorter than `snap`, the next segment starting where the line started. A path
+/// that stops a hair short of its start (common in exported logos) gets such a line to close it.
+/// Then give curves a direction at both ends.
+fn tidy(mut l: Loop, snap: f64) -> Loop {
+    let mut i = 0;
+    while i < l.len() && l.len() > 2 {
+        if matches!(l[i], Seg::Line(a, b) if dist(a, b) < snap) {
+            let a = l[i].start();
+            l.remove(i);
+            let n = if i < l.len() { i } else { 0 };
+            l[n] = l[n].with_start(a);
+        } else {
+            i += 1;
+        }
+    }
+    // A curve whose control point sits on its end has no direction there, and SolidCraft's
+    // booleans fail on it ("a vector of zero length has no direction"). Move the control point a
+    // tenth of the way to the other one: the curve leaves in the same direction, barely changed.
+    let on = snap * 1e-2;
+    let toward = |p: P, q: P| [p[0] + (q[0] - p[0]) * 0.1, p[1] + (q[1] - p[1]) * 0.1];
+    for s in l.iter_mut() {
+        if let Seg::Cubic(a, c1, c2, b) = *s {
+            let (s1, s2) = (dist(a, c1) < on, dist(b, c2) < on);
+            *s = match (s1, s2) {
+                (true, true) => Seg::Line(a, b),
+                // Toward the other control point, or the far end if that one sits here too.
+                (true, false) => Seg::Cubic(a, toward(a, if dist(a, c2) < on { b } else { c2 }), c2, b),
+                (false, true) => Seg::Cubic(a, c1, toward(b, if dist(b, c1) < on { a } else { c1 }), b),
+                _ => continue,
+            };
+        }
+    }
+    l
 }
 
 /// Keep the loops that bound material under the path's fill rule: one side filled, the other
@@ -482,6 +530,41 @@ mod tests {
             assert!(s.contains([30.0, 0.0]));
             assert_eq!(s.depth.iter().filter(|d| **d == 0).count(), 1);
         }
+    }
+
+    #[test]
+    fn a_path_that_stops_just_short_closes_without_a_tiny_line() {
+        // The hole's path ends 0.01 short of its start and has no Z, as in an exported logo's R.
+        let d = "M 10 10 H 90 V 90 H 10 Z M 40.01 60 H 40 V 40 H 60 V 60 H 40.02";
+        let s = &read(&svg(&format!(r#"<path d="{d}" fill-rule="evenodd"/>"#)), 80.0).unwrap().shapes[0];
+        assert_eq!(s.loops.len(), 2);
+        assert!(!s.contains([0.0, 0.0]) && s.contains([30.0, 0.0]));
+        for l in &s.loops {
+            for (i, seg) in l.iter().enumerate() {
+                assert!(dist(seg.start(), seg.end()) > 0.1, "a tiny segment is left");
+                assert_eq!(seg.end(), l[(i + 1) % l.len()].start(), "the loop is not closed");
+            }
+        }
+    }
+
+    #[test]
+    fn curves_get_a_direction_at_both_ends() {
+        // First curve: control point on its start. Second: control point on its end. Third: both
+        // control points on the ends, a straight line.
+        let d = "M 10 50 C 10 50 30 10 50 10 C 70 10 90 50 90 50 C 90 50 10 50 10 50 Z";
+        let s = &read(&svg(&format!(r#"<path d="{d}"/>"#)), 80.0).unwrap().shapes[0];
+        let l = &s.loops[0];
+        assert_eq!(l.len(), 3);
+        for seg in l {
+            if let Seg::Cubic(a, c1, c2, b) = seg {
+                assert!(dist(*a, *c1) > 1.0 && dist(*b, *c2) > 1.0, "{seg:?}");
+            }
+        }
+        assert!(matches!(l[2], Seg::Line(..)));
+        // The curve still leaves in the same direction: toward the other control point.
+        let Seg::Cubic(a, c1, c2, _) = l[0] else { panic!() };
+        let (u, v) = ([c1[0] - a[0], c1[1] - a[1]], [c2[0] - a[0], c2[1] - a[1]]);
+        assert!((u[0] * v[1] - u[1] * v[0]).abs() < 1e-9);
     }
 
     #[test]
