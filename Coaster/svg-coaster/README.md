@@ -27,7 +27,9 @@ Opens an SVG drawing as a multi-colour coaster. Every fill colour in the drawing
 
 ## The drawing
 
-- Fills only. Text needs fonts, which a plugin doesn't have, and strokes have no area. In Inkscape, use **Path › Object to Path** for text and **Path › Stroke to Path** for strokes. The import report lists what was left out.
+- **Text is left out.** A browser draws an SVG's text with the fonts on your computer, but a plugin can't reach those fonts, and no font that comes with the plugin would suit every drawing. Turn the text into shapes first: in Inkscape, select it and use **Path › Object to Path**, then save. The letters then come through like any other shape, in their own font.
+- Strokes (lines without a fill) have no area, so they are left out too. In Inkscape, **Path › Stroke to Path** turns them into shapes.
+- The import report lists everything that was left out.
 - A gradient becomes its first colour, a see-through fill becomes solid, and embedded pictures are left out.
 - Holes in shapes (the inside of an O, a ring) follow the drawing's fill rule.
 
