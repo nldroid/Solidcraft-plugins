@@ -2,7 +2,7 @@
 
 Opens an SVG drawing as a multi-colour coaster. Every fill colour in the drawing becomes its own part in a coloured top layer, on a solid base. Export it as 3MF and the colours come along, ready for a multi-colour printer.
 
-![A round coaster made from a badge drawing: dark rim and letter, red and white halves, a green square](../images/coaster.png)
+![The SVG as coaster dialog beside a rounded-square coaster with a red and a green star and a green ring on white](../images/coaster.png)
 
 **Download:** get `svg-coaster.zip` from the [SVG Coaster releases](https://github.com/nldroid/Solidcraft-plugins/releases?q=svg-coaster&expanded=true), then in SolidCraft open **Preferences › Plugins › Install** and pick it.
 
@@ -14,8 +14,6 @@ Opens an SVG drawing as a multi-colour coaster. Every fill colour in the drawing
 - **Thickness**: the whole coaster.
 - **Colour layer**: how deep the colours go. Below it the coaster is one colour, so the printer only changes filament in the top layers.
 - **Base colour**: the colour of the base and the edge, as `#rrggbb`. Empty: white under a circle or square, or the colour of the drawing's largest shape for an outline.
-
-![The SVG as coaster dialog beside a rounded-square coaster with a red and a green star and a green ring on white](../images/dialog.png)
 
 ## What it makes
 
