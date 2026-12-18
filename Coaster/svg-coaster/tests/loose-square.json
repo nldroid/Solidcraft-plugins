@@ -1,0 +1,32 @@
+{
+  "entry": "open",
+  "file": "loose.svg",
+  "params": {
+    "backing": "square",
+    "size": 80,
+    "margin": 5,
+    "thickness": 3,
+    "colour_layer": 0.6,
+    "base_colour": "#000000"
+  },
+  "expect": {
+    "reply": {
+      "loss_report": {
+        "details": {
+          "parts": 4,
+          "base_colour": "#000000",
+          "check": {
+            "failed": 0
+          }
+        }
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 19035.35
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

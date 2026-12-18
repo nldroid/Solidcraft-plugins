@@ -1,0 +1,103 @@
+{
+  "id": "svg-coaster",
+  "name": "SVG Coaster",
+  "version": "0.1.0",
+  "description": "Opens an SVG as a multi-colour coaster: every fill colour becomes its own part in a top colour layer on a solid base, so a 3MF export keeps the colours for a multi-colour printer.",
+  "capabilities": [
+    "formats@0.2",
+    "evaluate@0.2"
+  ],
+  "runtime": {
+    "module": "svg-coaster.wasm",
+    "commands": [],
+    "entries": [
+      {
+        "name": "open",
+        "kind": "importer",
+        "label": "SVG as coaster",
+        "extensions": [
+          "svg"
+        ],
+        "file_first": true,
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "properties": {
+            "backing": {
+              "type": "string",
+              "title": "Shape",
+              "default": "circle",
+              "description": "The coaster's shape. Circle or rounded square: a plate of that shape with the drawing on it. Outline: the drawing's own outline, for a drawing that has its own background, such as a round badge.",
+              "oneOf": [
+                {
+                  "const": "circle",
+                  "title": "Circle"
+                },
+                {
+                  "const": "square",
+                  "title": "Rounded square"
+                },
+                {
+                  "const": "outline",
+                  "title": "The drawing's outline"
+                }
+              ]
+            },
+            "size": {
+              "type": "number",
+              "title": "Size",
+              "unit": "mm",
+              "default": 90,
+              "minimum": 10,
+              "maximum": 500,
+              "description": "The circle's diameter, the square's side, or (for an outline) the drawing's longest side."
+            },
+            "margin": {
+              "type": "number",
+              "title": "Margin",
+              "unit": "mm",
+              "default": 4,
+              "minimum": 0,
+              "description": "Space between the drawing and the edge of the circle or square.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "backing",
+                  "eq": "outline"
+                }
+              }
+            },
+            "thickness": {
+              "type": "number",
+              "title": "Thickness",
+              "unit": "mm",
+              "default": 4,
+              "minimum": 0.6,
+              "maximum": 30,
+              "description": "The whole coaster. Becomes the parameter `thickness`: change it later and the coaster follows."
+            },
+            "colour_layer": {
+              "type": "number",
+              "title": "Colour layer",
+              "unit": "mm",
+              "default": 1,
+              "minimum": 0.2,
+              "description": "How deep the colours go from the top; below it the coaster is the base colour only, so a multi-colour printer changes filament only in these top layers. Becomes the parameter `colour_layer`."
+            },
+            "base_colour": {
+              "type": "string",
+              "title": "Base colour",
+              "default": "",
+              "description": "The colour of the base and edge, as #rrggbb. Empty: white for a circle or square, or the colour of the drawing's largest shape for an outline."
+            }
+          },
+          "x-solidcraft-icon": "icons/svg-coaster.svg"
+        }
+      }
+    ],
+    "limits": {
+      "fuel": 20000000000,
+      "memory_mib": 128,
+      "deadline_ms": 30000
+    }
+  }
+}

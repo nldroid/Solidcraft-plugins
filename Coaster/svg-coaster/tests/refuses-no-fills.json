@@ -1,0 +1,9 @@
+{
+  "entry": "open",
+  "file": "lines-only.svg",
+  "params": {},
+  "expect": {
+    "error": "unsupported",
+    "message": "no filled shapes"
+  }
+}

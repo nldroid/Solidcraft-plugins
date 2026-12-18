@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">
+  <!-- A logo with no background of its own, some text and a stroke. -->
+  <polygon points="0,80 30,0 45,40" fill="#2f5840"/>
+  <polygon points="50,80 80,0 120,80" fill="#d40e1b"/>
+  <g transform="translate(60 55) scale(0.5)"><path fill="#2f5840" d="M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0z M-12 0a12 12 0 1 1 24 0a12 12 0 1 1-24 0z"/></g>
+  <text x="5" y="78" font-size="8">Club '25</text>
+  <line x1="0" y1="2" x2="120" y2="2" stroke="#000" stroke-width="1"/>
+</svg>

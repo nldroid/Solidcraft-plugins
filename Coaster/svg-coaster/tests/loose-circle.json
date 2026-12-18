@@ -1,0 +1,33 @@
+{
+  "entry": "open",
+  "file": "loose.svg",
+  "params": {},
+  "expect": {
+    "reply": {
+      "loss_report": {
+        "details": {
+          "parts": 4,
+          "base_colour": "#FFFFFF",
+          "check": {
+            "failed": 0
+          }
+        },
+        "items": [
+          {
+            "code": "text"
+          },
+          {
+            "code": "stroke"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 5,
+      "total": {
+        "volume_mm3": 25454.03
+      }
+    },
+    "tolerance": 0.0001
+  }
+}

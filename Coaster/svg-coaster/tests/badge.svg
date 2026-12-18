@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
+  <!-- A round badge with its own background: dark ring, white disc, red half, a letter with a hole. -->
+  <style>.dark{fill:#222222}</style>
+  <path class="dark" fill-rule="evenodd" d="M2 50a48 48 0 1 0 96 0a48 48 0 1 0-96 0z M8 50a42 42 0 1 0 84 0a42 42 0 1 0-84 0z"/>
+  <circle cx="50" cy="50" r="43" fill="#ffffff"/>
+  <path d="M50 7a43 43 0 0 0 0 86z" fill="#e0303a"/>
+  <path class="dark" d="M38 25h26v10h-16v8h12v10h-12v22h-10z"/>
+  <path d="M60 60h20v20h-20z M65 65v10h10v-10z" fill="#2f8f4e"/>
+</svg>

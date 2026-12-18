@@ -7,10 +7,11 @@ Command plugins for the SolidCraft CAD app, written in Rust and compiled to WebA
 | [SKÅDIS Hooks](Skadis%20hook/skadis-hooks/) | Click the back face of a part: adds IKEA SKÅDIS pegboard hooks on the 40 mm grid, with +Z as up. Fill or pick the columns and rows. It works on faces with slanted, stepped or curvy top edges, and every count and size becomes a design parameter. |
 | [Snap Fit Pins](Snap%20fits/snap-fit-pins/) | Click the flat end of a round boss: cuts a snap-fit hole and makes a separate two-sided barbed pin, sized for the boss and flattened to print lying down for strength. |
 | [Voronoi Holes](Voronoi/voronoi-holes/) | Click a flat face: cuts a pattern of round-cornered holes through the part (Voronoi, honeycomb, square, diamond, triangle or round), leaving a lattice of even walls and a solid border along the edges and around existing holes. |
+| [SVG Coaster](Coaster/svg-coaster/) | Opens an SVG as a multi-colour coaster: every fill colour becomes its own part in a coloured top layer on a solid base, so a 3MF export keeps the colours. Circle, rounded square or the drawing's own outline; thickness and colour layer stay parameters. |
 
 ## Install
 
-Download the zip of a plugin from [Releases](https://github.com/nldroid/Solidcraft-plugins/releases). Each plugin has its own releases, tagged `skadis-hooks-v…`, `snap-fit-pins-v…` and `voronoi-holes-v…`. In SolidCraft, open **Preferences › Plugins › Install** and pick the zip. The plugin's button appears in the **Model** ribbon.
+Download the zip of a plugin from [Releases](https://github.com/nldroid/Solidcraft-plugins/releases). Each plugin has its own releases, tagged `skadis-hooks-v…`, `snap-fit-pins-v…`, `voronoi-holes-v…` and `svg-coaster-v…`. In SolidCraft, open **Preferences › Plugins › Install** and pick the zip. The plugin's button appears in the **Model** ribbon; SVG Coaster is in the **Plugins** menu.
 
 ## Layout
 

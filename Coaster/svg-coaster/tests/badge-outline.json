@@ -1,0 +1,28 @@
+{
+  "entry": "open",
+  "file": "badge.svg",
+  "params": {
+    "backing": "outline",
+    "size": 90
+  },
+  "expect": {
+    "reply": {
+      "loss_report": {
+        "details": {
+          "parts": 6,
+          "base_colour": "#222222",
+          "check": {
+            "failed": 0
+          }
+        }
+      }
+    },
+    "model": {
+      "body_count": 8,
+      "total": {
+        "volume_mm3": 25454.03
+      }
+    },
+    "tolerance": 0.0001
+  }
+}
